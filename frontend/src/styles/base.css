@@ -1,0 +1,54 @@
+:root {
+  --band-fg: var(--color-ivory);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background-color: var(--color-ink);
+    color: var(--color-ivory);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  [data-tone] {
+    background-color: var(--band-bg);
+    color: var(--band-fg);
+  }
+  [data-tone='ink'] {
+    --band-bg: var(--color-ink);
+    --band-fg: var(--color-ivory);
+    --band-error: var(--color-error-on-dark);
+  }
+  [data-tone='ivory'] {
+    --band-bg: var(--color-ivory);
+    --band-fg: var(--color-ink);
+    --band-error: var(--color-error-on-light);
+  }
+  [data-tone='paper'] {
+    --band-bg: var(--color-paper);
+    --band-fg: var(--color-ink);
+    --band-error: var(--color-error-on-light);
+  }
+
+  /* Visible focus for keyboard users, in the band's own text colour (FR6). */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--band-fg);
+    outline-offset: 3px;
+  }
+}
+
+/* Hairline rules at 15% and secondary text at 65% of the current text colour. */
+@utility text-muted {
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+@utility rule-t {
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+@utility rule-b {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+@utility rule-all {
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}

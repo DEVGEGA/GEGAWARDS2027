@@ -1,4 +1,14 @@
-@theme {
+@theme static {
+  /* Removes Tailwind's default palette, so only our colours can be used. */
+  --color-*: initial;
+
+  --color-ink: #0B0B0C;
+  --color-ivory: #F5EFE0;
+  --color-paper: #FFFDF8;
+  --color-gold: #C9A227;
+  --color-error-on-light: #A32A1B;
+  --color-error-on-dark: #E5735C;
+
   --font-numeral: "Cinzel Variable", "Times New Roman", serif;
   --font-heading: "Playfair Display Variable", Georgia, serif;
   --font-body: "Lato", system-ui, sans-serif;
