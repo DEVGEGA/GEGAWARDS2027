@@ -1,0 +1,5 @@
+@theme {
+  --font-numeral: "Cinzel Variable", "Times New Roman", serif;
+  --font-heading: "Playfair Display Variable", Georgia, serif;
+  --font-body: "Lato", system-ui, sans-serif;
+}
