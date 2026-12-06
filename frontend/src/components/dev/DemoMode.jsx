@@ -1,0 +1,127 @@
+import { useState, useSyncExternalStore } from 'react'
+import { useSearchParams } from 'react-router'
+import {
+  PHASE_KEYS,
+  PRESETS,
+  STATES,
+  activePresetId,
+  applyPreset,
+  getDemoState,
+  setFail,
+  setPhase,
+} from '../../api/mock/demo.js'
+import { subscribeDemo } from '../../lib/demoBus.js'
+
+const PHASE_LABELS = {
+  nominations: 'Nominations',
+  shortlist: 'Shortlist',
+  jury: 'Jury',
+  vote: 'Public Vote',
+  results: 'Results',
+}
+const FAIL_OPTIONS = [
+  ['', 'No failure'],
+  ['422', '422 validation'],
+  ['429', '429 too many attempts'],
+  ['500', '500 server error'],
+  ['offline', 'Offline'],
+]
+
+// Client demo tool. Loaded only when mocks are on, so it cannot reach the real
+// site. Opens by itself with ?demo=1; the ribbon opens it on any page.
+export default function DemoMode() {
+  const [params] = useSearchParams()
+  const [open, setOpen] = useState(params.get('demo') === '1')
+  const demo = useSyncExternalStore(subscribeDemo, getDemoState)
+  const activeId = activePresetId(demo)
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        data-tone="paper"
+        className="rule-all fixed bottom-3 left-3 z-50 min-h-12 px-4 text-sm font-bold tracking-[0.16em] uppercase"
+      >
+        Demo mode
+      </button>
+
+      {open && (
+        <section
+          aria-label="Demo controls"
+          data-tone="paper"
+          className="rule-t fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto p-5"
+        >
+          <div className="mx-auto max-w-3xl">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="font-heading text-2xl leading-tight">Demo controls</h2>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rule-all min-h-12 px-5 font-bold"
+              >
+                Close
+              </button>
+            </div>
+
+            <h3 className="mt-6 text-sm tracking-[0.16em] uppercase">Presets</h3>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={activeId === preset.id}
+                  onClick={() => applyPreset(preset.id)}
+                  className={`min-h-12 border border-current px-4 ${
+                    activeId === preset.id ? 'bg-ink text-ivory' : ''
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <h3 className="mt-6 text-sm tracking-[0.16em] uppercase">Each gate</h3>
+            <div className="mt-2 grid gap-4 md:grid-cols-2">
+              {PHASE_KEYS.map((key) => (
+                <fieldset key={key}>
+                  <legend className="font-bold">{PHASE_LABELS[key]}</legend>
+                  <div className="flex flex-wrap gap-x-4">
+                    {STATES.map((value) => (
+                      <label key={value} className="inline-flex min-h-12 items-center gap-2 capitalize">
+                        <input
+                          type="radio"
+                          name={`demo-${key}`}
+                          value={value}
+                          checked={demo.phases[key] === value}
+                          onChange={() => setPhase(key, value)}
+                          className="accent-ink h-5 w-5"
+                        />
+                        {value}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+
+            <label className="mt-6 block">
+              <span className="text-sm tracking-[0.16em] uppercase">Simulate a failure</span>
+              <select
+                value={demo.fail}
+                onChange={(event) => setFail(event.target.value)}
+                className="mt-2 block min-h-12 w-full border-b border-current bg-transparent"
+              >
+                {FAIL_OPTIONS.map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
+      )}
+    </>
+  )
+}

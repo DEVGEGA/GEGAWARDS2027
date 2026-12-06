@@ -5,6 +5,9 @@ import PhaseBanner from '../../components/ui/PhaseBanner.jsx'
 import PrimaryButton from '../../components/ui/PrimaryButton.jsx'
 import SealMark from '../../components/ui/SealMark.jsx'
 import SecondaryButton from '../../components/ui/SecondaryButton.jsx'
+import FormSpecimens from './FormSpecimens.jsx'
+import ListSpecimens from './ListSpecimens.jsx'
+import MotionSpecimens from './MotionSpecimens.jsx'
 
 // Specimen data only. The real pages get these from the API.
 const NOMINATIONS_OPEN = [
@@ -103,6 +106,9 @@ export default function Specimens() {
           <SealMark size={48} />
         </div>
       </PageSection>
-    </>
+      <FormSpecimens />
+        <ListSpecimens />
+        <MotionSpecimens />
+        </>
   )
 }

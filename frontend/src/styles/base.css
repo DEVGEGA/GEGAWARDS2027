@@ -52,3 +52,57 @@
 @utility rule-all {
   border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
+@utility text-error {
+  color: var(--band-error);
+}
+@utility border-error {
+  border-color: var(--band-error);
+}
+@utility dashed-30 {
+  border: 1px dashed color-mix(in srgb, currentColor 30%, transparent);
+}
+@utility bg-tint {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+@utility focus-ring-within {
+  &:has(:focus-visible) {
+    outline: 2px solid var(--band-fg);
+    outline-offset: 3px;
+  }
+}
+
+/* Hero arches draw in. Every shape has pathLength="1", so one dash value fits all. */
+.arch-draw :is(path, circle, line, polyline, polygon, ellipse, rect) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.arch-draw.is-drawn :is(path, circle, line, polyline, polygon, ellipse, rect) {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 700ms var(--ease-gega-out);
+  transition-delay: calc(var(--draw-delay, 0ms) + var(--i, 0) * 120ms);
+}
+.arch-draw svg > :nth-child(2) { --i: 1; }
+.arch-draw svg > :nth-child(3) { --i: 2; }
+.arch-draw svg > :nth-child(4) { --i: 3; }
+.arch-draw svg > :nth-child(5) { --i: 4; }
+.arch-draw svg > :nth-child(6) { --i: 5; }
+.arch-draw svg > :nth-child(7) { --i: 6; }
+.arch-draw svg > :nth-child(8) { --i: 7; }
+.arch-draw svg > :nth-child(9) { --i: 8; }
+
+/* Reduce motion: show the finished drawing at once and make every CSS
+   transition and animation effectively instant. */
+@media (prefers-reduced-motion: reduce) {
+  .arch-draw :is(path, circle, line, polyline, polygon, ellipse, rect) {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

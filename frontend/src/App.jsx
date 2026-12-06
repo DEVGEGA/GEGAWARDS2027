@@ -1,11 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
-import { SHOW_DEV_PAGES } from './lib/config.js'
+import { SHOW_DEV_PAGES, USE_MOCKS } from './lib/config.js'
 
 const Home = lazy(() => import('./pages/Home.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 const DevComponents = lazy(() => import('./pages/dev/DevComponents.jsx'))
 const Specimens = lazy(() => import('./pages/dev/Specimens.jsx'))
+const DemoMode = USE_MOCKS ? lazy(() => import('./components/dev/DemoMode.jsx')) : null
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         )}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      {DemoMode && <DemoMode />}
     </Suspense>
   )
 }
