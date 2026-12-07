@@ -8,15 +8,18 @@ import {
   applyPreset,
   getDemoState,
   setFail,
+  setNews,
   setPhase,
 } from '../../api/mock/demo.js'
 import { subscribeDemo } from '../../lib/demoBus.js'
 
 const PHASE_LABELS = {
+  info_site: 'Info site',
   nominations: 'Nominations',
-  shortlist: 'Shortlist',
+  screening: 'Screening (Shortlist)',
   jury: 'Jury',
-  vote: 'Public Vote',
+  voting: 'Voting',
+  audit: 'Audit',
   results: 'Results',
 }
 const FAIL_OPTIONS = [
@@ -55,11 +58,7 @@ export default function DemoMode() {
           <div className="mx-auto max-w-3xl">
             <div className="flex items-center justify-between gap-4">
               <h2 className="font-heading text-2xl leading-tight">Demo controls</h2>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rule-all min-h-12 px-5 font-bold"
-              >
+              <button type="button" onClick={() => setOpen(false)} className="rule-all min-h-12 px-5 font-bold">
                 Close
               </button>
             </div>
@@ -72,16 +71,14 @@ export default function DemoMode() {
                   type="button"
                   aria-pressed={activeId === preset.id}
                   onClick={() => applyPreset(preset.id)}
-                  className={`min-h-12 border border-current px-4 ${
-                    activeId === preset.id ? 'bg-ink text-ivory' : ''
-                  }`}
+                  className={`min-h-12 border border-current px-4 ${activeId === preset.id ? 'bg-ink text-ivory' : ''}`}
                 >
                   {preset.label}
                 </button>
               ))}
             </div>
 
-            <h3 className="mt-6 text-sm tracking-[0.16em] uppercase">Each gate</h3>
+            <h3 className="mt-6 text-sm tracking-[0.16em] uppercase">Each phase</h3>
             <div className="mt-2 grid gap-4 md:grid-cols-2">
               {PHASE_KEYS.map((key) => (
                 <fieldset key={key}>
@@ -105,7 +102,17 @@ export default function DemoMode() {
               ))}
             </div>
 
-            <label className="mt-6 block">
+            <label className="mt-6 inline-flex min-h-12 items-center gap-2">
+              <input
+                type="checkbox"
+                checked={demo.news}
+                onChange={(event) => setNews(event.target.checked)}
+                className="accent-ink h-5 w-5"
+              />
+              Show sample news items
+            </label>
+
+            <label className="mt-4 block">
               <span className="text-sm tracking-[0.16em] uppercase">Simulate a failure</span>
               <select
                 value={demo.fail}

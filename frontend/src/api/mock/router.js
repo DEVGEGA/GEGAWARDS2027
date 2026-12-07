@@ -1,6 +1,6 @@
 import { ApiError } from '../errors.js'
 import { getDemoState } from './demo.js'
-import { CATEGORIES, HONOURS, PHASES } from './fixtures.js'
+import { CATEGORIES, HONOURS, NEWS, PHASES } from './fixtures.js'
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -22,6 +22,7 @@ export async function mockRequest(method, path) {
   }
   if (method === 'GET' && path === '/categories') return { data: CATEGORIES }
   if (method === 'GET' && path === '/honours') return { data: HONOURS }
+  if (method === 'GET' && path === '/news') return { data: getDemoState().news ? NEWS : [] }
 
   throw new ApiError(501, 'This endpoint is not mocked yet.')
 }

@@ -1,4 +1,4 @@
-import { API_BASE, USE_MOCKS } from '../lib/config.js'
+import { API_BASE } from '../lib/config.js'
 import { ApiError } from './errors.js'
 
 const TIMEOUT_MS = 15000
@@ -51,7 +51,7 @@ async function realRequest(method, path, body) {
 }
 
 async function request(method, path, body) {
-  if (USE_MOCKS) {
+    if (import.meta.env.VITE_USE_MOCKS === 'true') {
     const { mockRequest } = await import('./mock/router.js')
     return mockRequest(method, path, body)
   }

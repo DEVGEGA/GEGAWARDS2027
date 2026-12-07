@@ -1,14 +1,22 @@
 // Phase windows. Lagos is UTC+1 all year. Each window closes at 00:00 on the day
 // after its last day, so the last minute of the last day still counts.
 export const PHASES = [
+  { key: 'info_site', opens_at: '2027-01-26T00:00:00+01:00', closes_at: null },
   { key: 'nominations', opens_at: '2027-02-09T00:00:00+01:00', closes_at: '2027-02-23T00:00:00+01:00' },
-  { key: 'shortlist', opens_at: '2027-02-23T00:00:00+01:00', closes_at: '2027-03-02T00:00:00+01:00' },
+  { key: 'screening', opens_at: '2027-02-23T00:00:00+01:00', closes_at: '2027-03-02T00:00:00+01:00' },
   { key: 'jury', opens_at: '2027-03-02T00:00:00+01:00', closes_at: '2027-03-16T00:00:00+01:00' },
-  { key: 'vote', opens_at: '2027-03-17T00:00:00+01:00', closes_at: '2027-04-09T00:00:00+01:00' },
+  { key: 'voting', opens_at: '2027-03-17T00:00:00+01:00', closes_at: '2027-04-09T00:00:00+01:00' },
+  { key: 'audit', opens_at: '2027-04-09T00:00:00+01:00', closes_at: null },
   { key: 'results', opens_at: null, closes_at: null },
 ]
 
-// Placeholder names. GEGA supplies the real 20.
+// Placeholder news for the design. Replace with real posts from the admin panel.
+export const NEWS = [
+  { slug: 'news-headline-1', title: 'News headline 1', published_at: '2027-02-12T09:00:00+01:00' },
+  { slug: 'news-headline-2', title: 'News headline 2', published_at: '2027-02-05T09:00:00+01:00' },
+  { slug: 'news-headline-3', title: 'News headline 3', published_at: '2027-01-26T09:00:00+01:00' },
+]
+
 export const CATEGORIES = Array.from({ length: 20 }, (_, index) => ({
   id: index + 1,
   slug: `category-${index + 1}`,

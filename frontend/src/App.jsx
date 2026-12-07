@@ -1,27 +1,36 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
-import { SHOW_DEV_PAGES, USE_MOCKS } from './lib/config.js'
+import Layout from './components/layout/Layout.jsx'
+import PhasesProvider from './hooks/PhasesProvider.jsx'
+
+// Read here, in full, so the build can see it is false on the real site and
+// drops the demo and review code completely.
+const MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
 
 const Home = lazy(() => import('./pages/Home.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
-const DevComponents = lazy(() => import('./pages/dev/DevComponents.jsx'))
-const Specimens = lazy(() => import('./pages/dev/Specimens.jsx'))
-const DemoMode = USE_MOCKS ? lazy(() => import('./components/dev/DemoMode.jsx')) : null
+const DevComponents = MOCKS ? lazy(() => import('./pages/dev/DevComponents.jsx')) : null
+const Specimens = MOCKS ? lazy(() => import('./pages/dev/Specimens.jsx')) : null
+const DemoMode = MOCKS ? lazy(() => import('./components/dev/DemoMode.jsx')) : null
 
 export default function App() {
   return (
-    <Suspense fallback={null}>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        {SHOW_DEV_PAGES && (
-          <>
-            <Route path="/dev/components" element={<DevComponents />} />
-            <Route path="/dev/components/specimens" element={<Specimens />} />
-          </>
-        )}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      {DemoMode && <DemoMode />}
-    </Suspense>
+    <PhasesProvider>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          {MOCKS && (
+            <>
+              <Route path="/dev/components" element={<DevComponents />} />
+              <Route path="/dev/components/specimens" element={<Specimens />} />
+            </>
+          )}
+        </Routes>
+        {DemoMode && <DemoMode />}
+      </Suspense>
+    </PhasesProvider>
   )
 }

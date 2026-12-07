@@ -1,6 +1,6 @@
-import { api } from '../api/client.js'
-import useResource from './useResource.js'
+import { useContext } from 'react'
+import { PhasesContext } from './phasesContext.js'
 
 export default function usePhases() {
-  return useResource('phases', api.getPhases)
+  return useContext(PhasesContext)
 }

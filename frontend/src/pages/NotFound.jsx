@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
+import PageSection from '../components/ui/PageSection.jsx'
+import PrimaryButton from '../components/ui/PrimaryButton.jsx'
 
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-3xl px-5 py-12">
-      <p>This page could not be found.</p>
-      <Link to="/" className="mt-6 inline-block underline">
+    <PageSection tone="ink" divider={false}>
+      <p className="font-heading text-3xl leading-tight">This page could not be found.</p>
+      <PrimaryButton as={Link} to="/" className="mt-8">
         Return to home
-      </Link>
-    </main>
+      </PrimaryButton>
+    </PageSection>
   )
 }
