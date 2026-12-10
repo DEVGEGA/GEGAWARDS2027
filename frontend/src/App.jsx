@@ -12,6 +12,8 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 const DevComponents = MOCKS ? lazy(() => import('./pages/dev/DevComponents.jsx')) : null
 const Specimens = MOCKS ? lazy(() => import('./pages/dev/Specimens.jsx')) : null
 const DemoMode = MOCKS ? lazy(() => import('./components/dev/DemoMode.jsx')) : null
+const Nominate = lazy(() => import('./pages/Nominate.jsx'))
+const Vote = lazy(() => import('./pages/Vote.jsx'))
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
+                        <Route path="/nominate" element={<Nominate />} />
+                                    <Route path="/vote" element={<Vote />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           {MOCKS && (

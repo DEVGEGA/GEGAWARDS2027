@@ -6,10 +6,10 @@ const MAX_BYTES = 2 * 1024 * 1024
 
 // Arch-shaped photo picker. The browser checks type and size for a quick,
 // friendly message; the server must re-check everything later.
-export default function FileDrop({ label, helper, onChange, className = '' }) {
+export default function FileDrop({ label, helper, onChange, initialFile = null, className = '' }) {
   const id = useId()
-  const [preview, setPreview] = useState(null)
-  const [fileName, setFileName] = useState('')
+  const [preview, setPreview] = useState(() => (initialFile ? URL.createObjectURL(initialFile) : null))
+  const [fileName, setFileName] = useState(initialFile ? initialFile.name : '')
   const [error, setError] = useState('')
 
   // Free the preview from memory when it is replaced or the component closes.

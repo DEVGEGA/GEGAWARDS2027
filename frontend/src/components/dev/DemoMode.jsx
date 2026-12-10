@@ -11,6 +11,7 @@ import {
   setNews,
   setPhase,
 } from '../../api/mock/demo.js'
+import { resetVoting } from '../../api/mock/voting.js'
 import { subscribeDemo } from '../../lib/demoBus.js'
 
 const PHASE_LABELS = {
@@ -28,6 +29,8 @@ const FAIL_OPTIONS = [
   ['429', '429 too many attempts'],
   ['500', '500 server error'],
   ['offline', 'Offline'],
+  ['vote409', 'Cast vote returns 409 (already voted)'],
+  ['vote401', 'Cast vote returns 401 (session expired)'],
 ]
 
 // Client demo tool. Loaded only when mocks are on, so it cannot reach the real
@@ -126,6 +129,19 @@ export default function DemoMode() {
                 ))}
               </select>
             </label>
+
+            <button
+              type="button"
+              onClick={resetVoting}
+              className="rule-all mt-6 min-h-12 px-5 font-bold"
+            >
+              Reset demo votes and sign-in
+            </button>
+
+            <p className="text-muted mt-6">
+              Demo codes: 123456 works, 000000 is expired, three wrong codes lock you out. Nominating twice in
+              the same category shows the duplicate message. Add ?verify=sms to the address for the phone version.
+            </p>
           </div>
         </section>
       )}
