@@ -1,0 +1,220 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { api } from '../api/client.js'
+import PageSection from '../components/ui/PageSection.jsx'
+import PrimaryButton from '../components/ui/PrimaryButton.jsx'
+import PrintedField from '../components/ui/PrintedField.jsx'
+import usePageMeta from '../hooks/usePageMeta.js'
+import useResource from '../hooks/useResource.js'
+import { copy } from '../lib/copy.js'
+import { isEmail, isFilled } from '../lib/validators.js'
+
+const EMAIL = 'hello@thegegawards.com'
+const day = (iso) =>
+  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'Africa/Lagos' }).format(new Date(iso))
+const problem = (error) => (error.status === 0 ? copy.errors.offline : copy.errors.generic)
+
+function Frame({ title, intro, tone = 'ivory', children }) {
+  usePageMeta(title, intro)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
+  return (
+    <>
+      <PageSection tone="ink" divider={false}>
+        <h1 className="font-heading text-4xl">{title}</h1>
+        {intro && <p className="mt-4 max-w-2xl">{intro}</p>}
+      </PageSection>
+      <PageSection tone={tone}>
+        <div className="max-w-2xl">{children}</div>
+      </PageSection>
+    </>
+  )
+}
+
+function Status({ resource }) {
+  if (resource.error) {
+    return (
+      <div role="alert">
+        <p>{problem(resource.error)}</p>
+        <button type="button" onClick={resource.reload} className="min-h-12 underline">Try again</button>
+      </div>
+    )
+  }
+  return <p role="status">Loading…</p>
+}
+
+function News() {
+  const news = useResource('news', api.getNews)
+  return (
+    <Frame title="News">
+      {!news.data ? <Status resource={news} /> : news.data.length === 0 ? (
+        <p>No announcements yet. The first will follow the soft launch on 26 January 2027.</p>
+      ) : (
+        <ul>
+          {news.data.map((item) => (
+            <li key={item.slug} className="rule-b">
+              <Link to={`/news/${item.slug}`} className="block py-4">
+                <span className="text-muted block">{day(item.published_at)}</span>
+                <span className="font-heading text-xl">{item.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Frame>
+  )
+}
+
+function Article() {
+  const { slug } = useParams()
+  const load = useCallback(() => api.getNewsArticle(slug), [slug])
+  const article = useResource(`news-${slug}`, load)
+  const data = article.data
+  const missing = article.error?.status === 404
+  return (
+    <Frame title={data?.title ?? 'News'}>
+      {missing ? <p>This page could not be found.</p> : !data ? <Status resource={article} /> : (
+        <>
+          {data.body && <p className="whitespace-pre-line">{data.body}</p>}
+          <p className="text-muted mt-6">Published {day(data.published_at)}.</p>
+        </>
+      )}
+      <Link to="/news" className="mt-6 inline-block min-h-12 py-3 underline">All news</Link>
+    </Frame>
+  )
+}
+
+function Nominees() {
+  const list = useResource('nominees', api.getNominees)
+  const open = list.data?.length > 0
+  return (
+    <Frame title={open ? 'The finalists' : 'Nominees'}>
+      {!list.data ? <Status resource={list} /> : !open ? (
+        <>
+          <p className="font-heading text-2xl">Finalists will be published on 17 March.</p>
+          <p className="mt-4">Seven nominees per category are being rated by the jury. The top three become finalists.</p>
+        </>
+      ) : (
+        <>
+          <p>Three finalists in each of the 20 categories. Finalists appear in random order.</p>
+          {list.data.map((category) => (
+            <section key={category.id} className="mt-8">
+              <h2 className="font-heading text-xl">{category.name}</h2>
+              <ul>
+                {category.finalists.map((person) => (
+                  <li key={person.id} className="rule-b py-3">
+                    <strong className="block">{person.name}</strong>
+                    <span className="block">{[person.role, person.organisation].filter(Boolean).join(', ')}</span>
+                    <span className="text-muted block">{person.citation}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      )}
+    </Frame>
+  )
+}
+
+function Results() {
+  const results = useResource('results', api.getResults)
+  const data = results.data
+  return (
+    <Frame title="Results">
+      {!data ? <Status resource={results} /> : data.status === 'published' ? (
+        <>
+          <h2 className="font-heading text-2xl">The winners of GEGA 2027</h2>
+          <ul>
+            {data.winners.map((row) => (
+              <li key={row.category} className="rule-b py-4">
+                <span className="text-muted block">{row.category}</span>
+                <strong className="block">{row.winner}</strong>
+                <span>{row.organisation}</span>
+              </li>
+            ))}
+          </ul>
+          <Link to="/how-winners-are-chosen" className="mt-6 inline-block py-3 underline">How the results were checked</Link>
+        </>
+      ) : (
+        <p>
+          {data.status === 'auditing'
+            ? 'Voting is closed. The results are being audited before they are announced.'
+            : 'Results will be published on awards night in April 2027.'}
+        </p>
+      )}
+    </Frame>
+  )
+}
+
+const EMPTY = { name: '', email: '', subject: 'Nominations', message: '' }
+
+function Contact() {
+  const [form, setForm] = useState(EMPTY)
+  const [errors, setErrors] = useState({})
+  const [state, setState] = useState('idle')
+  const [failure, setFailure] = useState('')
+
+  const field = (key) => ({
+    id: key,
+    value: form[key],
+    error: errors[key],
+    onChange: (event) => setForm({ ...form, [key]: event.target.value }),
+  })
+
+  async function submit(event) {
+    event.preventDefault()
+    if (state === 'sending') return
+    const found = {}
+    if (!isFilled(form.name)) found.name = 'Enter your full name.'
+    if (!isEmail(form.email)) found.email = 'Enter a valid email address.'
+    if (!isFilled(form.message)) found.message = 'Enter your message.'
+    setErrors(found)
+    const first = Object.keys(found)[0]
+    if (first) {
+      document.getElementById(first)?.focus()
+      return
+    }
+    setState('sending')
+    setFailure('')
+    try {
+      await api.sendContact({ ...form, turnstile_token: 'mock' })
+      setState('sent')
+    } catch (error) {
+      setState('idle')
+      setFailure(error.status === 0
+        ? copy.errors.offline
+        : `We could not send your message. Please try again, or write to ${EMAIL}.`)
+    }
+  }
+
+  return (
+    <Frame title="Contact GEGA" tone="paper" intro="Questions about nominations, voting, partnerships or media? Write to us and we will reply by email.">
+      {state === 'sent' ? (
+        <p role="status">Thank you. Your message has been received. We will reply by email.</p>
+      ) : (
+        <form noValidate onSubmit={submit} className="space-y-6">
+          <PrintedField label="Your name" autoComplete="name" maxLength={100} {...field('name')} />
+          <PrintedField label="Your email address" type="email" autoComplete="email" maxLength={150} {...field('email')} />
+          <PrintedField label="Subject" as="select" {...field('subject')}>
+            {['Nominations', 'Voting', 'Partnerships', 'Media', 'Other'].map((s) => <option key={s}>{s}</option>)}
+          </PrintedField>
+          <PrintedField label="Your message" as="textarea" maxLength={2000} {...field('message')} />
+          <p className="text-muted">We use a security check to keep out automated messages.</p>
+          {failure && <p role="alert" className="text-error">{failure}</p>}
+          <PrimaryButton type="submit" disabled={state === 'sending'}>Send message</PrimaryButton>
+        </form>
+      )}
+      <p className="mt-10">Email: <a href={`mailto:${EMAIL}`} className="underline">{EMAIL}</a></p>
+      <p>Website: thegegawards.com</p>
+    </Frame>
+  )
+}
+
+const PAGES = { news: News, article: Article, nominees: Nominees, results: Results, contact: Contact }
+
+export default function Live({ page }) {
+  const Page = PAGES[page]
+  return <Page key={page} />
+}

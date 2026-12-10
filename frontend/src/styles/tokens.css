@@ -12,6 +12,7 @@
   --font-numeral: "Cinzel Variable", "Times New Roman", serif;
   --font-heading: "Playfair Display Variable", Georgia, serif;
   --font-body: "Lato", system-ui, sans-serif;
-}
+
   --ease-gega-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-gega-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

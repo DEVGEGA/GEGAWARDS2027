@@ -1,3 +1,4 @@
+import { extraRoutes } from './extra.js'
 import { ApiError } from '../errors.js'
 import { getDemoState } from './demo.js'
 import { CATEGORIES, HONOURS, NEWS, PHASES } from './fixtures.js'
@@ -37,6 +38,9 @@ export async function mockRequest(method, path, body) {
     const { phases } = getDemoState()
     return { data: PHASES.map((phase) => ({ ...phase, state: phases[phase.key] })) }
   }
+  const extra = extraRoutes(method, path, body)
+  if (extra) return extra
+
   if (method === 'GET' && path === '/categories') return { data: CATEGORIES }
   if (method === 'GET' && path === '/honours') return { data: HONOURS }
   if (method === 'GET' && path === '/news') return { data: getDemoState().news ? NEWS : [] }
