@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Olumo from '../../assets/svg/illustrations/olumo-line.svg?react'
 import GateArch from '../../components/gate/GateArch.jsx'
 import StepArches from '../../components/gate/StepArches.jsx'
 import ArchDraw from '../../components/motion/ArchDraw.jsx'
@@ -65,7 +64,7 @@ export default function MotionSpecimens() {
             </div>
           </div>
           <ArchDraw className="mx-auto w-56 md:w-64">
-            <Olumo className="h-auto w-full" />
+    
           </ArchDraw>
         </div>
       </PageSection>
