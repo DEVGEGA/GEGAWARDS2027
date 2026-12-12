@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import PageSection from '../components/ui/PageSection.jsx'
 import usePageMeta from '../hooks/usePageMeta.js'
 import { faq, terms } from '../lib/copyPages.js'
+import { img } from '../lib/images.js'
 
 const EMAIL = 'hello@thegegawards.com'
 
@@ -112,6 +113,17 @@ export default function Info({ page }) {
           </div>
         </PageSection>
       )}
+
+      {page === 'about' && img('about-abeokuta') && (
+  <img
+    src={img('about-abeokuta')}
+    alt="Abeokuta at golden hour, with Olumo Rock in the distance."
+    width="1600"
+    height="900"
+    className="aspect-[16/9] max-h-[28rem] w-full object-cover"
+  />
+)}
+
       {bands.map((blocks, i) => (
         <PageSection key={`${page}-${i}`} tone={i % 2 ? 'paper' : 'ivory'}>
           <div className="max-w-2xl space-y-8">

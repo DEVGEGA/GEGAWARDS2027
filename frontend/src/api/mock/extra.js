@@ -1,11 +1,12 @@
 import { ApiError } from '../errors.js'
 import { getDemoState } from './demo.js'
+import { demo } from './demoImages.js'
 import { CATEGORIES } from './fixtures.js'
 
 const NEWS = [
-  { slug: 'finalists-announced', title: 'The finalists are announced and voting opens', published_at: '2027-03-17T09:00:00+01:00' },
-  { slug: 'nominations-open', title: 'Nominations open for the Gateway Excellence & Governance Awards', published_at: '2027-02-09T09:00:00+01:00' },
-  { slug: 'soft-launch', title: 'GEGA 2027 soft launch: the honours, the rules and how winners are chosen', published_at: '2027-01-26T09:00:00+01:00' },
+  { slug: 'finalists-announced', title: 'The finalists are announced and voting opens', published_at: '2027-03-17T09:00:00+01:00', image: demo('demo-news-1') },
+  { slug: 'nominations-open', title: 'Nominations open for the Gateway Excellence & Governance Awards', published_at: '2027-02-09T09:00:00+01:00', image: demo('demo-news-2') },
+  { slug: 'soft-launch', title: 'GEGA 2027 soft launch: the honours, the rules and how winners are chosen', published_at: '2027-01-26T09:00:00+01:00', image: demo('demo-news-3') },
 ]
 
 export function extraRoutes(method, path, body) {
@@ -22,7 +23,11 @@ export function extraRoutes(method, path, body) {
       data: CATEGORIES.map((c) => ({
         id: c.id,
         name: c.name,
-        finalists: ['A', 'B', 'C'].map((l) => ({ id: `${c.id}${l}`, name: `Finalist ${l}` })),
+        finalists: ['A', 'B', 'C'].map((l, i) => ({
+          id: `${c.id}${l}`,
+          name: `Finalist ${l}`,
+          image: demo(`demo-portrait-${i + 1}`),
+        })),
       })),
     }
   }

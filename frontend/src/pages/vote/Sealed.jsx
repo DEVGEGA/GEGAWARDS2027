@@ -15,6 +15,7 @@ import { voteCopy as V } from '../../lib/copyVote.js'
 import { dateTime } from '../../lib/dateTime.js'
 import { lastDay, longDate } from '../../lib/dates.js'
 import { ROUTES } from '../../lib/routes.js'
+import GoldBurst from '../../components/fx/GoldBurst.jsx'
 
 const focusOnMount = (element) => {
   if (element) element.focus()
@@ -67,6 +68,7 @@ export default function Sealed({ total, votedCount, onContinue }) {
   return (
     <>
       <PageSection tone="ink" divider={false}>
+        <GoldBurst />
         <SealStamp size={160} />
         <h1
           ref={focusOnMount}

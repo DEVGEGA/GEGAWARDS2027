@@ -5,6 +5,7 @@ import PrimaryButton from '../../components/ui/PrimaryButton.jsx'
 import ReferenceCard from '../../components/ui/ReferenceCard.jsx'
 import { copy } from '../../lib/copy.js'
 import { ROUTES } from '../../lib/routes.js'
+import GoldBurst from '../../components/fx/GoldBurst.jsx'
 
 const T = copy.nominate.confirmation
 
@@ -16,6 +17,7 @@ export default function Confirmation({ reference, onAnother }) {
   return (
     <>
       <PageSection tone="ink" divider={false}>
+        <GoldBurst />
         <SealStamp size={64} />
         <h1
           ref={focusOnMount}

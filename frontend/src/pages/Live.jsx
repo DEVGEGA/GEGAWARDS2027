@@ -41,7 +41,13 @@ function Status({ resource }) {
       </div>
     )
   }
-  return <p role="status">Loading…</p>
+  return (
+  <div role="status" aria-label="Loading">
+    <div className="skeleton h-6 w-2/3" />
+    <div className="skeleton mt-3 h-6 w-1/2" />
+    <div className="skeleton mt-3 h-24 w-full" />
+  </div>
+)
 }
 
 function News() {
@@ -55,6 +61,16 @@ function News() {
           {news.data.map((item) => (
             <li key={item.slug} className="rule-b">
               <Link to={`/news/${item.slug}`} className="block py-4">
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt=""
+                    loading="lazy"
+                    width="320"
+                    height="180"
+                    className="mb-3 aspect-video w-full max-w-sm object-cover"
+                  />
+                )}
                 <span className="text-muted block">{day(item.published_at)}</span>
                 <span className="font-heading text-xl">{item.title}</span>
               </Link>
@@ -76,6 +92,15 @@ function Article() {
     <Frame title={data?.title ?? 'News'}>
       {missing ? <p>This page could not be found.</p> : !data ? <Status resource={article} /> : (
         <>
+          {data.image && (
+            <img
+              src={data.image}
+              alt=""
+              width="1200"
+              height="675"
+              className="mb-6 aspect-video w-full object-cover"
+            />
+          )}
           {data.body && <p className="whitespace-pre-line">{data.body}</p>}
           <p className="text-muted mt-6">Published {day(data.published_at)}.</p>
         </>
@@ -103,10 +128,25 @@ function Nominees() {
               <h2 className="font-heading text-xl">{category.name}</h2>
               <ul>
                 {category.finalists.map((person) => (
-                  <li key={person.id} className="rule-b py-3">
-                    <strong className="block">{person.name}</strong>
-                    <span className="block">{[person.role, person.organisation].filter(Boolean).join(', ')}</span>
-                    <span className="text-muted block">{person.citation}</span>
+                  <li key={person.id} className="rule-b flex gap-4 py-3">
+                    {person.image && (
+                      <img
+                        src={person.image}
+                        alt=""
+                        loading="lazy"
+                        width="72"
+                        height="90"
+                        className="h-[90px] w-[72px] shrink-0 object-cover grayscale"
+                        style={{ borderRadius: '999px 999px 0 0' }}
+                      />
+                    )}
+                    <div>
+                      <strong className="block">{person.name}</strong>
+                      <span className="block">
+                        {[person.role, person.organisation].filter(Boolean).join(', ')}
+                      </span>
+                      <span className="text-muted block">{person.citation}</span>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -128,14 +168,29 @@ function Results() {
           <h2 className="font-heading text-2xl">The winners of GEGA 2027</h2>
           <ul>
             {data.winners.map((row) => (
-              <li key={row.category} className="rule-b py-4">
-                <span className="text-muted block">{row.category}</span>
-                <strong className="block">{row.winner}</strong>
-                <span>{row.organisation}</span>
+              <li key={row.category} className="rule-b flex gap-4 py-4">
+                {row.image && (
+                  <img
+                    src={row.image}
+                    alt=""
+                    loading="lazy"
+                    width="72"
+                    height="90"
+                    className="h-[90px] w-[72px] shrink-0 object-cover grayscale"
+                    style={{ borderRadius: '999px 999px 0 0' }}
+                  />
+                )}
+                <div>
+                  <span className="text-muted block">{row.category}</span>
+                  <strong className="block">{row.winner}</strong>
+                  <span>{row.organisation}</span>
+                </div>
               </li>
             ))}
           </ul>
-          <Link to="/how-winners-are-chosen" className="mt-6 inline-block py-3 underline">How the results were checked</Link>
+          <Link to="/how-winners-are-chosen" className="mt-6 inline-block py-3 underline">
+            How the results were checked
+          </Link>
         </>
       ) : (
         <p>

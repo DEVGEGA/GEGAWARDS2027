@@ -1,9 +1,9 @@
+
 import { Link } from 'react-router'
-import Olumo from '../assets/svg/illustrations/olumo-line.svg?react'
+import hero from '../assets/images/hero-olumo.webp'
+import { NextCountdown, GateCountdown } from '../components/ui/Countdown.jsx'
 import GateTracker from '../components/gate/GateTracker.jsx'
-import ArchDraw from '../components/motion/ArchDraw.jsx'
 import CountUp from '../components/motion/CountUp.jsx'
-import ArchImage from '../components/ui/ArchImage.jsx'
 import PageSection from '../components/ui/PageSection.jsx'
 import PrimaryButton from '../components/ui/PrimaryButton.jsx'
 import RuledList from '../components/ui/RuledList.jsx'
@@ -18,6 +18,11 @@ import { CATEGORIES_COUNT, HONOURS_COUNT } from '../lib/facts.js'
 import { GATES, buildGates, gateMeta } from '../lib/gates.js'
 import { homeStatus } from '../lib/homeStatus.js'
 import { ROUTES } from '../lib/routes.js'
+import FadeUp from '../components/motion/FadeUp.jsx'
+import { Stagger, StaggerItem } from '../components/motion/Stagger.jsx'
+import GoldDustLoader from '../components/fx/GoldDustLoader.jsx'
+import { img } from '../lib/images.js'
+import CategoryRibbon from '../components/fx/CategoryRibbon.jsx'
 
 function Action({ action }) {
   if (action.kind === 'primary') {
@@ -46,7 +51,8 @@ export default function Home() {
 
   return (
     <>
-      <PageSection tone="ink" divider={false}>
+      <PageSection tone="ink" divider={false} className="isolate">
+  <GoldDustLoader />
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-x-12">
           <div className="lg:col-start-1 lg:row-start-1">
             <p className="text-sm tracking-[0.16em] uppercase">
@@ -58,13 +64,16 @@ export default function Home() {
             </h1>
           </div>
 
-          <ArchDraw
-            role="img"
-            aria-label={copy.home.heroAlt}
-            className="mx-auto w-64 text-gold md:w-80 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-full lg:max-w-md"
-          >
-            <Olumo aria-hidden="true" className="h-auto w-full" />
-          </ArchDraw>
+          <div className="hero-arches relative mx-auto w-72 p-8 md:w-96 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-full lg:max-w-md">
+  <span aria-hidden="true" className="arch-shape rise absolute inset-0" />
+  <span aria-hidden="true" className="arch-shape rise rise-2 absolute inset-x-4 top-4 bottom-0" />
+  <img
+    src={hero}
+    alt={copy.home.heroAlt}
+    fetchPriority="high"
+    className="relative aspect-[4/5] w-full rounded-t-full object-cover"
+  />
+</div>
 
           <div className="lg:col-start-1 lg:row-start-2">
             <p className="text-xl">30 honours. One trusted vote. Abeokuta, April 2027.</p>
@@ -76,6 +85,7 @@ export default function Home() {
             </div>
             {error && <p className="mt-6">{copy.home.error}</p>}
           </div>
+          <NextCountdown className="mt-10" />
         </div>
         <GateTracker gates={buildGates(phases)} label="The five gates" className="rule-t mt-14 pt-8" />
       </PageSection>
@@ -94,7 +104,7 @@ export default function Home() {
               meta={gateMeta(byKey[gate.key])}
               tag={byKey[gate.key]?.state === 'open' ? 'OPEN NOW' : undefined}
             >
-              {gate.line}
+              <>{gate.line}<GateCountdown phase={byKey[gate.key]} /></>
             </RuledListItem>
           ))}
         </RuledList>
@@ -125,11 +135,23 @@ export default function Home() {
         <p className="text-muted mt-4 max-w-2xl">
           Thirty honours across public service, social impact, business, industry and the creative economy.
         </p>
-        <div className="mt-8 grid grid-cols-3 gap-4 md:gap-8">
-          <ArchImage className="w-full" />
-          <ArchImage className="w-full" />
-          <ArchImage className="w-full" />
+        <Stagger className="mt-10 grid grid-cols-3 gap-3 md:gap-8">
+  {[['honours-voting', 20, 'Voting categories'], ['honours-jury', 4, 'Jury honours'], ['honours-tributes', 6, 'GEGA tributes']].map(([name, n, label]) => (
+    <StaggerItem key={label}>
+      <div className="lift relative aspect-[4/5] overflow-hidden" style={{ borderRadius: '999px 999px 0 0' }}>
+        {img(name) && (
+          <img src={img(name)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-3 text-center">
+          <span className="font-numeral block text-4xl md:text-7xl">{n}</span>
+          <span className="text-xs uppercase md:text-sm">{label}</span>
         </div>
+      </div>
+    </StaggerItem>
+  ))}
+</Stagger>
+<CategoryRibbon />
         <Link
           to={ROUTES.honours}
           className="mt-8 inline-flex min-h-12 items-center underline decoration-gold decoration-1 underline-offset-4"
@@ -141,19 +163,21 @@ export default function Home() {
       <PageSection tone="ivory">
         <h2 className="font-heading text-4xl leading-tight md:text-5xl">News</h2>
         {news && news.length > 0 && (
-          <RuledList label="News" className="mt-8">
-            {news.slice(0, 3).map((item) => (
-              <RuledListItem
-                key={item.slug}
-                as={Link}
-                to={`${ROUTES.news}/${item.slug}`}
-                title={item.title}
-                meta={longDateYear(item.published_at)}
-              >
-                <span className="underline" style={{ color: 'var(--band-fg)' }}>Read</span>
-              </RuledListItem>
-            ))}
-          </RuledList>
+          <FadeUp>
+            <RuledList label="News" className="mt-8">
+              {news.slice(0, 3).map((item) => (
+                <RuledListItem
+                  key={item.slug}
+                  as={Link}
+                  to={`${ROUTES.news}/${item.slug}`}
+                  title={item.title}
+                  meta={longDateYear(item.published_at)}
+                >
+                  <span className="underline" style={{ color: 'var(--band-fg)' }}>Read</span>
+                </RuledListItem>
+              ))}
+            </RuledList>
+          </FadeUp>
         )}
         {news && news.length === 0 && soft && (
           <p className="text-muted mt-6 max-w-xl">

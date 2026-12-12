@@ -1,8 +1,12 @@
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import ScrollFx from '../fx/ScrollFx.jsx'
+import Spotlight from '../fx/Spotlight.jsx'
 import SiteFooter from './SiteFooter.jsx'
 import SiteHeader from './SiteHeader.jsx'
 
 export default function Layout() {
+  const { pathname } = useLocation()
+  const still = pathname === '/' || pathname === '/vote'
   return (
     <>
       <a
@@ -11,11 +15,15 @@ export default function Layout() {
       >
         Skip to content
       </a>
+      <ScrollFx />
       <SiteHeader />
       <main id="main">
-        <Outlet />
+        <div key={pathname} className={still ? undefined : 'page-in'}>
+          <Outlet />
+        </div>
       </main>
       <SiteFooter />
+      <Spotlight />
     </>
   )
 }
