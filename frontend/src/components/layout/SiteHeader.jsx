@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
-import wordmark from '../../assets/svg/brand/gega-wordmark-white.svg'
+import wordmark from '../../assets/brand/gega-mark-white.webp'
 import CloseIcon from '../../assets/svg/icons/icon-close.svg?react'
 import MenuIcon from '../../assets/svg/icons/icon-menu.svg?react'
 import usePhases from '../../hooks/usePhases.js'
@@ -29,7 +29,7 @@ export default function SiteHeader() {
     <header data-tone="ink" onKeyDown={handleKeyDown}>
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3 md:px-8">
         <Link to={ROUTES.home} className="block shrink-0">
-          <img src={wordmark} alt="GEGA 2027" width="116" height="28" className="h-7 w-auto" />
+          <img src={wordmark} alt="GEGA 2027" width="148" height="36" className="h-9 w-auto" />
         </Link>
 
         <nav aria-label="Main" className="hidden xl:block">

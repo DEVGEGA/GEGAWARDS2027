@@ -10,7 +10,7 @@ export const faq = [
   },
   {
     "q": "Who can nominate?",
-    "a": "Anyone. Each nominator must verify their email address or phone number. [GEGA to confirm whether people may nominate themselves.]"
+    "a": "Anyone. Each nominator must verify their email address with a one-time code. [GEGA to confirm whether people may nominate themselves.]"
   },
   {
     "q": "Does it cost anything?",
@@ -18,7 +18,7 @@ export const faq = [
   },
   {
     "q": "How many nominations can I make?",
-    "a": "One per category, so up to 20 in total."
+    "a": "One per category, so up to 24 in total."
   },
   {
     "q": "Can I change a nomination after I submit it?",
@@ -26,23 +26,19 @@ export const faq = [
   },
   {
     "q": "How are winners chosen?",
-    "a": "In the 20 voting categories, the public nominates, the GEGA team shortlists seven, a jury of six rates them and the public votes on the final three. The public vote alone decides the winner. Read the full process on How Winners Are Chosen."
-  },
-  {
-    "q": "Who is on the jury?",
-    "a": "A Chair and five jurors. [Jury names to be supplied by GEGA.]"
+    "a": "The public nominates, the GEGA team draws up a shortlist, an independent jury selects the finalists, and in the 20 voting categories the public vote decides the winner. The four jury honours are decided by the jury. Read the full process on How Winners Are Chosen."
   },
   {
     "q": "How do I vote?",
-    "a": "When voting opens on 17 March, verify your email address or phone number once with a one-time code. You can then vote in each of the 20 categories."
+    "a": "When voting opens on 17 March, verify your email address or phone number with a one-time code, sent by email or SMS. You can then vote in each of the 20 categories."
   },
   {
     "q": "Can I vote more than once?",
-    "a": "You can vote once in each category. The system enforces this itself, so refreshing the page or repeating a request does not add votes."
+    "a": "Each email address and each phone number can vote once in each category. The same email address or phone number can vote across several categories. The system enforces this itself, so refreshing the page or repeating a request does not add votes."
   },
   {
     "q": "Why do I have to verify?",
-    "a": "So that each vote comes from a real, unique person."
+    "a": "So that every vote is tied to a verified email address or phone number, which lets us enforce one vote per email address and one per phone number in each category."
   },
   {
     "q": "Can I see the live vote counts?",
@@ -54,7 +50,7 @@ export const faq = [
   },
   {
     "q": "Is the result audited?",
-    "a": "Yes. When voting closes, a time-stamped record of every vote is prepared for an external audit firm in a form that shows it has not been altered."
+    "a": "Yes. When voting closes, a time-stamped record of every vote is prepared for our audit partners in a form that shows it has not been altered."
   },
   {
     "q": "I did not receive my code.",
@@ -77,11 +73,11 @@ export const faq = [
 export const terms = [
   {
     "heading": "Terms of use",
-    "body": "By using this site you agree to these terms. You must give accurate information when you nominate or vote. You must not use bots, multiple accounts or any method to interfere with the nominations, the jury or the vote. GEGA may reject a nomination, or hold, void or exclude votes that break these rules or look suspicious. GEGA's decisions on nominations, shortlists and results are final. Photos and text you submit may be displayed by GEGA in connection with the awards. [Minimum age to nominate or vote: to be confirmed.] [Governing law: Nigeria, to be confirmed.]"
+    "body": "By using this site you agree to these terms. You must give accurate information when you nominate or vote. You must not use bots, multiple accounts or any method to interfere with the nominations, the judging or the vote. GEGA may reject a nomination, or hold, void or exclude votes that break these rules or look suspicious. GEGA's decisions on nominations, shortlists and results are final. Text you submit may be displayed by GEGA in connection with the awards. [Minimum age to nominate or vote: to be confirmed.] [Governing law: Nigeria, to be confirmed.]"
   },
   {
     "heading": "Nomination and voting rules",
-    "body": "Each nominator may make one nomination per category and cannot edit it after submission. Each voter may cast one vote per category and cannot change it once cast. The jury rates in private. The public vote alone decides the winner of each voting category. Voting opens on 17 March 2027 and closes automatically on 8 April 2027."
+    "body": "Each nominator may make one nomination per category and cannot edit it after submission. Each email address and each phone number may cast one vote per category, and a vote cannot be changed once cast. The public vote decides the winner of each voting category. Voting opens on 17 March 2027 and closes automatically on 8 April 2027."
   },
   {
     "heading": "Privacy notice: who we are",
@@ -89,7 +85,7 @@ export const terms = [
   },
   {
     "heading": "What we collect",
-    "body": "Nominators: name, email address, phone number and technical data used for security. Nominees: name, role or organisation, photo, supporting links and, if given, contact details. Voters: the email address or phone number used to verify you, which we store as a protected one-way code so that we can detect duplicate voters without keeping the raw detail, plus technical data used for security."
+    "body": "Nominators: name, email address, phone number and technical data used for security. Nominees: name, role or organisation, supporting links and, if given, a website or contact details. Voters: the email address or phone number used to verify you, which we store as a protected one-way code so that we can detect duplicate voters without keeping the raw detail, plus technical data used for security."
   },
   {
     "heading": "Why we use it",
@@ -97,7 +93,7 @@ export const terms = [
   },
   {
     "heading": "Who sees it",
-    "body": "Named GEGA team members with the access their role needs. Service providers who send email and SMS, host the site and protect it from abuse. An external audit firm receives a time-stamped vote record that does not name voters."
+    "body": "Named GEGA team members with the access their role needs. Service providers who send email and SMS, host the site and protect it from abuse. Our audit partners receive a time-stamped vote record that does not name voters."
   },
   {
     "heading": "Where it is stored",

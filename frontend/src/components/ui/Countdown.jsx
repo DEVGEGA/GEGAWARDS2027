@@ -38,11 +38,11 @@ function Big({ to, onDone }) {
   }, [left, onDone])
   const t = parts(left)
   return (
-    <div role="timer" className="font-numeral flex gap-5 md:gap-8">
+    <div role="timer" className="font-numeral flex gap-5 md:gap-10">
       {[['Days', t.d], ['Hours', t.h], ['Min', t.m], ['Sec', t.s]].map(([unit, value]) => (
         <div key={unit} className="text-center">
-          <span key={value} className="tick block text-3xl tabular-nums md:text-5xl">{pad(value)}</span>
-          <span className="font-body text-muted text-xs tracking-[0.16em] uppercase">{unit}</span>
+          <span key={value} className="tick block text-4xl tabular-nums sm:text-6xl md:text-7xl">{pad(value)}</span>
+          <span className="font-body text-muted text-sm tracking-[0.16em] uppercase">{unit}</span>
         </div>
       ))}
     </div>
@@ -58,7 +58,7 @@ export function NextCountdown({ className = '' }) {
   return (
     <div className={className}>
       <p className="text-muted mb-3 text-sm tracking-[0.16em] uppercase">
-        {NAMES[key]} {verb} in
+        {NAMES[key]} {key === 'nominations' ? verb.replace(/s$/, '') : verb} in
       </p>
       <Big key={`${key}-${verb}`} to={to} onDone={reload} />
     </div>

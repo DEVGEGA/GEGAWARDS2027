@@ -138,12 +138,12 @@ export default function Home() {
         <Stagger className="mt-10 grid grid-cols-3 gap-3 md:gap-8">
   {[['honours-voting', 20, 'Voting categories'], ['honours-jury', 4, 'Jury honours'], ['honours-tributes', 6, 'GEGA tributes']].map(([name, n, label]) => (
     <StaggerItem key={label}>
-      <div className="lift relative aspect-[4/5] overflow-hidden" style={{ borderRadius: '999px 999px 0 0' }}>
+      <div className={`lift relative overflow-hidden ${img(name) ? 'aspect-[4/5]' : 'rule-t pt-6'}`} style={{ borderRadius: '999px 999px 0 0' }}>
         {img(name) && (
           <img src={img(name)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-3 text-center">
+        {img(name) && <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />}
+        <div className={`${img(name) ? 'absolute inset-x-0 bottom-0 ' : ''}p-3 text-center`}>
           <span className="font-numeral block text-4xl md:text-7xl">{n}</span>
           <span className="text-xs uppercase md:text-sm">{label}</span>
         </div>
@@ -160,7 +160,7 @@ export default function Home() {
         </Link>
       </PageSection>
 
-      <PageSection tone="ivory">
+      {news && news.length > 0 && (<PageSection tone="ivory">
         <h2 className="font-heading text-4xl leading-tight md:text-5xl">News</h2>
         {news && news.length > 0 && (
           <FadeUp>
@@ -184,7 +184,7 @@ export default function Home() {
             No announcements yet. The first will follow the soft launch on {longDateYear(soft)}.
           </p>
         )}
-      </PageSection>
+      </PageSection>)}
     </>
   )
 }

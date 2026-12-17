@@ -3,6 +3,7 @@ import PageSection from '../components/ui/PageSection.jsx'
 import usePageMeta from '../hooks/usePageMeta.js'
 import { faq, terms } from '../lib/copyPages.js'
 import { img } from '../lib/images.js'
+import { GROUPS, JURY_HONOURS, STAGES, TRIBUTES } from '../lib/process.js'
 
 const EMAIL = 'hello@thegegawards.com'
 
@@ -35,45 +36,34 @@ const PAGES = {
         { h: 'Why Genesis to Excellence', p: 'Genesis marks a beginning. This first edition sets the standard for how Ogun State recognises excellence: openly, fairly and with a record anyone can check.' }],
       [{ h: 'What we stand for', rows: [
         'Credibility. Every step from nomination to result is recorded and open to audit.',
-        'Fairness. Public nominations, a private jury and a verified public vote, each with its own safeguards.',
+        'Fairness. Public nominations, an independent jury and a verified public vote.',
         'Recognition for Ogun. The honours celebrate achievement that moves Ogun State forward.'] }],
-      [{ rows: ['30 honours', '20 voting categories', '6 jurors', '23 days of public voting'] },
+      [{ rows: ['30 honours', '20 voting categories', '23 days of public voting'] },
         { p: `Questions? Read the FAQ or write to ${EMAIL}.` }],
     ],
   },
   honours: {
     title: 'The Honours',
-    intro: 'GEGA 2027 recognises 30 honours in three groups. Twenty are decided by public nominations, a jury and a public vote. Ten are conferred by the jury or by GEGA.',
+    intro: 'GEGA 2027 recognises 30 honours: 20 decided by public vote, 4 decided by the jury, and 6 tributes conferred by GEGA.',
     bands: [
-      [{ h: 'Voting categories (20)', p: 'Anyone can nominate. The GEGA team shortlists seven nominees per category, six jurors rate them, and the public votes on the final three. The public vote alone decides the winner.' },
-        { p: 'Only the 20 voting categories accept nominations.' }],
-      [{ h: 'Jury-only honours (4)', p: 'Decided by the jury. These honours are not open for nomination or public vote.', rows: [
-        'Elder Statesman. For a senior figure whose service has shaped Ogun State over many years.',
-        'Diaspora Impact. For a member of the diaspora whose work has benefited Ogun State.',
-        'Titan of the State. For a leader whose achievements stand out across the state.',
-        'Person of the Year. For the individual whose contribution defined 2026 to 2027.'] }],
-      [{ h: 'GEGA tributes (6)', p: 'Conferred by GEGA. These honours are not open for nomination or public vote.', rows: [
-        'Shapers of Ogun. Four honours for people whose work has shaped the state.',
-        'Pillar of Ogun. For a person or institution that has been a lasting foundation for Ogun State.',
-        'Posthumous Honour. A tribute to a person whose contribution endures beyond their lifetime.'] }],
+      [{ h: 'Voting categories (20)', p: 'Anyone can nominate. The public vote decides the winner.' },
+        ...GROUPS.map(([h, names]) => ({ h, rows: names }))],
+      [{ h: 'Jury honours (4)', p: 'You can nominate for these. The jury decides, and there is no public vote.',
+        rows: JURY_HONOURS.map(([name, text]) => `${name}. ${text}`) }],
+      [{ h: 'GEGA tributes (6)', p: 'Conferred by GEGA. These honours are never nominated or voted.',
+        rows: TRIBUTES.map(([name, text]) => `${name}. ${text}`) }],
     ],
   },
   how: {
     title: 'How Winners Are Chosen',
-    intro: 'GEGA uses three routes, so no single group decides everything and every step leaves a record.',
+    intro: 'Five stages, each with its dates.',
     bands: [
-      [{ h: '01 Nominations (9 to 22 February)', p: 'Anyone can nominate a person or institution for one of the 20 voting categories. Nominations are free. Each nominator is verified and may make one nomination per category. Nominations cannot be edited once submitted.' },
-        { h: '02 Shortlisting (23 February to 1 March)', p: 'The GEGA team checks every entry, merges duplicates and shortlists seven nominees per category. Any entry that is rejected keeps a recorded reason.' },
-        { h: '03 Jury rating (2 to 15 March)', p: 'A jury of six rates each shortlisted nominee from one to five stars, in private. Jurors cannot see each other’s ratings and must step aside from any nominee they have a conflict of interest with. The three highest-rated nominees become the finalists.' },
-        { h: '04 Public vote (17 March to 8 April)', p: 'On 17 March the three finalists in each category are announced and voting opens. Every voter is verified and may cast one vote per person in each category. The public vote alone decides the winner. Live tallies stay hidden until results night.' },
-        { h: '05 Audit and seal (9 to 14 April)', p: 'Voting locks automatically. A time-stamped record of every vote is prepared for an external audit firm in a form that shows it has not been altered. Winners are announced on awards night.' }],
-      [{ h: 'The other ten honours', p: 'The four jury-only honours are decided by the jury. The six GEGA tributes are conferred by GEGA.' }],
+      STAGES.map(([name, dates, line]) => ({ h: `${name} · ${dates}`, p: line })),
       [{ h: 'Why you can trust the vote', rows: [
-        'One person, one vote per category. The system enforces this itself, not only the page.',
-        'Every vote is time-stamped and sealed in a batch linked to the one before.',
-        'Suspicious activity is held for review. It is never counted automatically and never deleted without a record.',
-        'Every action by the GEGA team is logged.',
-        'An external audit firm checks the results before they are announced.'] }],
+        'One vote per email address and one per phone number, in each category.',
+        'Every vote is time-stamped and sealed in a batch linked to the one before, so any change would be detected.',
+        'Suspicious votes are held for review, never counted automatically.',
+        'Our audit partners check the results before awards night.'] }],
     ],
   },
   partners: {
@@ -101,6 +91,15 @@ export default function Info({ page }) {
         <h1 className="font-heading text-4xl">{title}</h1>
         <p className="mt-4 max-w-2xl">{intro}</p>
       </PageSection>
+      {page === 'about' && img('about-abeokuta') && (
+        <img
+          src={img('about-abeokuta')}
+          alt="Abeokuta at golden hour, with Olumo Rock in the distance."
+          width="1600"
+          height="900"
+          className="aspect-[16/9] max-h-[28rem] w-full object-cover"
+        />
+      )}
       {page === 'faq' && (
         <PageSection tone="ivory">
           <div className="max-w-2xl">
@@ -113,17 +112,6 @@ export default function Info({ page }) {
           </div>
         </PageSection>
       )}
-
-      {page === 'about' && img('about-abeokuta') && (
-  <img
-    src={img('about-abeokuta')}
-    alt="Abeokuta at golden hour, with Olumo Rock in the distance."
-    width="1600"
-    height="900"
-    className="aspect-[16/9] max-h-[28rem] w-full object-cover"
-  />
-)}
-
       {bands.map((blocks, i) => (
         <PageSection key={`${page}-${i}`} tone={i % 2 ? 'paper' : 'ivory'}>
           <div className="max-w-2xl space-y-8">

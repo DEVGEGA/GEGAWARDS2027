@@ -39,19 +39,19 @@ export function homeStatus(phases) {
     case 'screening':
       return {
         stage,
-        line: 'Nominations are closed. The GEGA team is reviewing every entry.',
+        line: `Nominations are closed. Finalists will be announced on ${longDate(p.voting.opens_at)}.`,
         actions: [{ ...how, kind: 'secondary' }],
       }
     case 'jury':
       return {
         stage,
-        line: `The jury is rating the shortlist. Finalists will be announced on ${longDate(p.voting.opens_at)}.`,
+        line: `Nominations are closed. Finalists will be announced on ${longDate(p.voting.opens_at)}.`,
         actions: [{ ...how, kind: 'secondary' }],
       }
     case 'voting':
       return {
         stage,
-        line: `Voting is open until ${longDate(lastDay(p.voting.closes_at))}. One vote per person in each category.`,
+        line: `The finalists are announced. Voting is open until ${longDate(lastDay(p.voting.closes_at))}.`,
         actions: [
           { label: 'Vote now', to: ROUTES.vote, kind: 'primary' },
           { label: 'Meet the finalists', to: ROUTES.nominees, kind: 'link' },

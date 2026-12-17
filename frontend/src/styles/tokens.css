@@ -2,15 +2,16 @@
   /* Removes Tailwind's default palette, so only our colours can be used. */
   --color-*: initial;
 
-  --color-ink: #0B0B0C;
-  --color-ivory: #F5EFE0;
-  --color-paper: #FFFDF8;
-  --color-gold: #C9A227;
+  --color-ink: #0a0a0a;
+  --color-ivory: #efe9dd;
+  --color-paper: #100f0e;
+  --color-gold: #d2b97f;
   --color-error-on-light: #A32A1B;
   --color-error-on-dark: #E5735C;
 
   --font-numeral: "Cinzel Variable", "Times New Roman", serif;
-  --font-heading: "Playfair Display Variable", Georgia, serif;
+  --font-heading: "Cinzel Variable", "Times New Roman", serif;
+  --font-accent: "Playfair Display Variable", Georgia, serif;
   --font-body: "Lato", system-ui, sans-serif;
 
   --ease-gega-out: cubic-bezier(0.22, 1, 0.36, 1);

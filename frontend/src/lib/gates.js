@@ -1,12 +1,12 @@
 import { dateRange, shortDate } from './dates.js'
 
-// The five public gates and the phase each one follows. Wording is the copy deck's.
+// The five public stages and the phase each one follows. Wording is Charles's (14 December).
 export const GATES = [
-  { key: 'nominations', name: 'Nominations', line: 'The public nominates people and institutions in 20 categories. There is no entry fee.' },
-  { key: 'screening', name: 'Shortlist', line: 'The GEGA team reviews every entry and shortlists seven nominees per category.' },
-  { key: 'jury', name: 'Jury', line: 'Six jurors rate the shortlist from one to five stars, in private. The top three in each category become finalists.' },
-  { key: 'voting', name: 'Public Vote', line: 'Verified voters choose one finalist in each category. The public vote alone decides the winner.' },
-  { key: 'results', name: 'Results', line: 'Votes are locked, audited and sealed. Winners are announced on awards night.' },
+  { key: 'nominations', name: 'Nominations', line: 'Anyone can nominate, free, in any of the 24 categories.' },
+  { key: 'screening', name: 'Shortlisting', line: 'The GEGA team reviews every entry and draws up a shortlist.' },
+  { key: 'jury', name: 'Jury', line: 'An independent jury selects the finalists in the voting categories and decides the four jury honours.' },
+  { key: 'voting', name: 'Public vote', line: 'The finalists are announced and the public vote decides the winner.' },
+  { key: 'audit', name: 'Audit and seal', line: 'Our audit partners check the results before awards night.' },
 ]
 
 function statusText(phase) {
@@ -25,7 +25,7 @@ export function buildGates(phases) {
   })
 }
 
-// The date line under a gate name in the list. The results date is not fixed yet.
+// The date line under a stage name in the list.
 export function gateMeta(phase) {
   return phase?.opens_at && phase?.closes_at ? dateRange(phase.opens_at, phase.closes_at) : 'April'
 }

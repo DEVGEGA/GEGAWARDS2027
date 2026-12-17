@@ -108,7 +108,7 @@ header nav a:hover { background-size: 100% 2px; }
   pointer-events: none;
   z-index: 40;
   mix-blend-mode: screen;
-  background: radial-gradient(circle, rgb(201 162 39 / 0.14), transparent 65%);
+  background: radial-gradient(circle, rgb(210 185 127 / 0.06), transparent 65%);
 }
 
 /* Skeleton loading blocks */

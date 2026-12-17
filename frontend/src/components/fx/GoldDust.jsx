@@ -63,7 +63,7 @@ export default function GoldDust() {
         if (d.px < -4) d.px = w + 4
         if (d.px > w + 4) d.px = -4
         const twinkle = 0.6 + 0.4 * Math.sin(time / 900 + d.phase)
-        ctx.fillStyle = `rgba(201, 162, 39, ${d.a * twinkle})`
+        ctx.fillStyle = `rgba(210, 185, 127, ${d.a * twinkle})`
         ctx.beginPath()
         ctx.arc(d.px, d.py, d.r, 0, 6.2832)
         ctx.fill()

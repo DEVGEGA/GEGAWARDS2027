@@ -6,9 +6,10 @@ import PrimaryButton from '../components/ui/PrimaryButton.jsx'
 import usePageMeta from '../hooks/usePageMeta.js'
 import usePhases from '../hooks/usePhases.js'
 import { copy } from '../lib/copy.js'
-import { lastDay, longDateYear } from '../lib/dates.js'
+import { T as nominateCopy } from '../lib/copyNominate.js'
+import { lastDay, longDate, longDateYear } from '../lib/dates.js'
 
-const T = copy.nominate
+const T = nominateCopy
 
 function Checklist() {
   return (
@@ -79,7 +80,7 @@ export default function Nominate() {
         <h1 className="font-heading text-4xl leading-tight md:text-6xl">
           Nominations open on {longDateYear(nominations.opens_at)}.
         </h1>
-        <p className="mt-4 max-w-2xl text-lg">{T.beforeText}</p>
+        <p className="mt-4 max-w-2xl text-lg">{T.beforeText}</p><p className="mt-3 max-w-2xl">Nominations run from 00:00 on {longDate(nominations.opens_at)} to 23:59 on {longDate(lastDay(nominations.closes_at))}, WAT.</p>
         <Checklist />
       </PageSection>
     )
@@ -90,7 +91,7 @@ export default function Nominate() {
   return (
     <PageSection tone="ivory" divider={false}>
       <h1 className="font-heading text-4xl leading-tight md:text-6xl">{T.heading}</h1>
-      <p className="mt-4 max-w-2xl text-lg">{T.intro}</p>
+      <p className="mt-4 max-w-2xl text-lg">{T.intro}</p><p className="mt-3 max-w-2xl">Nominations run from 00:00 on {longDate(nominations.opens_at)} to 23:59 on {longDate(lastDay(nominations.closes_at))}, WAT.</p>
       <Checklist />
       <PrimaryButton className="mt-8" onClick={() => setStarted(true)}>
         {T.start}

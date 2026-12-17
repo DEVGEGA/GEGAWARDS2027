@@ -7,6 +7,9 @@ import PrintedField from '../components/ui/PrintedField.jsx'
 import usePageMeta from '../hooks/usePageMeta.js'
 import useResource from '../hooks/useResource.js'
 import { copy } from '../lib/copy.js'
+import { NextCountdown } from '../components/ui/Countdown.jsx'
+import usePhases from '../hooks/usePhases.js'
+import { homeStatus } from '../lib/homeStatus.js'
 import { isEmail, isFilled } from '../lib/validators.js'
 
 const EMAIL = 'hello@thegegawards.com'
@@ -110,6 +113,22 @@ function Article() {
   )
 }
 
+function NomineesNotice() {
+  const { data: phases } = usePhases()
+  const status = homeStatus(phases)
+  return (
+    <>
+      <p className="font-heading text-2xl">{status.line}</p>
+      {status.actions[0] && (
+        <Link to={status.actions[0].to} className="mt-6 inline-block min-h-12 py-3 underline">
+          {status.actions[0].label}
+        </Link>
+      )}
+      {status.stage === 'nominations' && <NextCountdown className="mt-8" />}
+    </>
+  )
+}
+
 function Nominees() {
   const list = useResource('nominees', api.getNominees)
   const open = list.data?.length > 0
@@ -117,8 +136,8 @@ function Nominees() {
     <Frame title={open ? 'The finalists' : 'Nominees'}>
       {!list.data ? <Status resource={list} /> : !open ? (
         <>
-          <p className="font-heading text-2xl">Finalists will be published on 17 March.</p>
-          <p className="mt-4">Seven nominees per category are being rated by the jury. The top three become finalists.</p>
+          <NomineesNotice />
+          
         </>
       ) : (
         <>

@@ -1,29 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { api } from '../../api/client.js'
 import StepArches from '../../components/gate/StepArches.jsx'
 import StepTransition from '../../components/motion/StepTransition.jsx'
 import CodeInput from '../../components/ui/CodeInput.jsx'
-import FileDrop from '../../components/ui/FileDrop.jsx'
 import PageSection from '../../components/ui/PageSection.jsx'
 import PrimaryButton from '../../components/ui/PrimaryButton.jsx'
 import PrintedField from '../../components/ui/PrintedField.jsx'
 import RuledList from '../../components/ui/RuledList.jsx'
 import RuledListItem from '../../components/ui/RuledListItem.jsx'
 import useCategories from '../../hooks/useCategories.js'
+import useCooldown from '../../hooks/useCooldown.js'
 import useDraft from '../../hooks/useDraft.js'
-import { VERIFY_BY } from '../../lib/config.js'
 import { copy } from '../../lib/copy.js'
+import { T } from '../../lib/copyNominate.js'
 import { ROUTES } from '../../lib/routes.js'
 import { isEmail, isFilled, isHttpsLink, isNigerianMobile, toE164 } from '../../lib/validators.js'
 
-const T = copy.nominate
+const TOTAL = 6
 
 const INITIAL = {
   step: 1,
   category: null,
   nomineeName: '',
   nomineeRole: '',
-  ogunLink: '',
   nomineeContact: '',
   reasons: '',
   links: ['', '', ''],
@@ -40,24 +39,10 @@ const focusOnMount = (element) => {
 
 function StepHeading({ children }) {
   return (
-    <h2
-      ref={focusOnMount}
-      tabIndex={-1}
-      className="font-heading text-3xl leading-tight focus:outline-none md:text-4xl"
-    >
+    <h2 ref={focusOnMount} tabIndex={-1} className="font-heading text-3xl leading-tight focus:outline-none md:text-4xl">
       {children}
     </h2>
   )
-}
-
-function useCooldown() {
-  const [seconds, setSeconds] = useState(0)
-  useEffect(() => {
-    if (seconds <= 0) return undefined
-    const timer = setTimeout(() => setSeconds((value) => value - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [seconds])
-  return [seconds, setSeconds]
 }
 
 function focusFirstInvalid() {
@@ -67,11 +52,9 @@ function focusFirstInvalid() {
 export default function NominationFlow({ onDone }) {
   const [draft, update, reset] = useDraft(INITIAL)
   const { data: categories } = useCategories()
-  const [photo, setPhoto] = useState(null)
   const [codeSent, setCodeSent] = useState(false)
   const [verified, setVerified] = useState(false)
   const [code, setCode] = useState('')
-  const [query, setQuery] = useState('')
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [duplicate, setDuplicate] = useState(false)
@@ -80,14 +63,20 @@ export default function NominationFlow({ onDone }) {
   const [cooldown, setCooldown] = useCooldown()
   const lock = useRef(false)
 
-  // After a refresh the code is gone, so the flow resumes at step 4 at the latest.
-  const step = codeSent ? draft.step : Math.min(draft.step, 4)
+  // After a refresh the code is gone, so the flow resumes at the review at the latest.
+  const step = codeSent ? draft.step : Math.min(draft.step, 5)
   const category = categories?.find((item) => item.id === draft.category)
 
-  const contactValue = VERIFY_BY === 'sms' ? toE164(draft.phone) : draft.email.trim()
-  const contactShown = VERIFY_BY === 'sms' ? draft.phone.trim() : draft.email.trim()
+  const groups = []
+  for (const item of categories ?? []) {
+    let group = groups.find((entry) => entry.name === item.group)
+    if (!group) {
+      group = { name: item.group, kind: item.kind, items: [] }
+      groups.push(group)
+    }
+    group.items.push(item)
+  }
 
-  // Connects a text field to the draft and clears its error as the person types.
   const bind = (name) => ({
     value: draft[name],
     onChange: (event) => {
@@ -112,7 +101,6 @@ export default function NominationFlow({ onDone }) {
     if (number === 2) {
       if (!isFilled(draft.nomineeName)) found.nomineeName = e.nomineeName
       if (!isFilled(draft.nomineeRole)) found.nomineeRole = e.nomineeRole
-      if (!draft.ogunLink) found.ogunLink = e.ogunLink
     }
     if (number === 3) {
       if (draft.reasons.trim().length < 50) found.reasons = e.reasons
@@ -123,7 +111,7 @@ export default function NominationFlow({ onDone }) {
     if (number === 4) {
       if (!isFilled(draft.nominatorName)) found.nominatorName = e.nominatorName
       if (!isEmail(draft.email)) found.email = e.email
-      if (VERIFY_BY === 'sms' && !isNigerianMobile(draft.phone)) found.phone = e.phone
+      if (!isNigerianMobile(draft.phone)) found.phone = e.phone
       if (!draft.consent) found.consent = e.consent
     }
     return found
@@ -142,8 +130,8 @@ export default function NominationFlow({ onDone }) {
     setFormError('')
     try {
       const response = await api.requestVerification({
-        channel: VERIFY_BY,
-        contact: contactValue,
+        channel: 'email',
+        contact: draft.email.trim(),
         turnstile_token: 'mock', // the real security check is added at integration
       })
       setCooldown(response.data?.cooldown_seconds ?? 60)
@@ -151,9 +139,9 @@ export default function NominationFlow({ onDone }) {
       setVerified(false)
       setCode('')
       setErrors({})
-      if (step !== 5) {
+      if (step !== TOTAL) {
         setDirection(1)
-        update({ step: 5 })
+        update({ step: TOTAL })
       }
     } catch (error) {
       setFormError(messageFor(error))
@@ -171,7 +159,7 @@ export default function NominationFlow({ onDone }) {
       focusFirstInvalid()
       return
     }
-    if (step < 4) {
+    if (step < 5) {
       jumpTo(step + 1)
       return
     }
@@ -183,16 +171,12 @@ export default function NominationFlow({ onDone }) {
     body.append('category_id', String(draft.category))
     body.append('nominee_name', draft.nomineeName.trim())
     body.append('nominee_role', draft.nomineeRole.trim())
-    body.append('ogun_link', draft.ogunLink)
     if (draft.nomineeContact.trim()) body.append('nominee_contact', draft.nomineeContact.trim())
     body.append('reasons', draft.reasons.trim())
-    draft.links
-      .filter((link) => link.trim())
-      .forEach((link) => body.append('evidence_links[]', link.trim()))
-    if (photo) body.append('photo', photo)
+    draft.links.filter((link) => link.trim()).forEach((link) => body.append('evidence_links[]', link.trim()))
     body.append('nominator_name', draft.nominatorName.trim())
     body.append('nominator_email', draft.email.trim())
-    if (VERIFY_BY === 'sms') body.append('nominator_phone', toE164(draft.phone))
+    body.append('nominator_phone', toE164(draft.phone))
     body.append('consent', '1')
     body.append('consent_version', T.consent.version)
     return body
@@ -224,7 +208,7 @@ export default function NominationFlow({ onDone }) {
     setFormError('')
     try {
       if (!verified) {
-        await api.confirmVerification({ contact: contactValue, code })
+        await api.confirmVerification({ contact: draft.email.trim(), code })
         setVerified(true)
       }
       const response = await api.submitNomination(buildBody())
@@ -241,37 +225,33 @@ export default function NominationFlow({ onDone }) {
 
   function renderStep() {
     if (step === 1) {
-      const needle = query.trim().toLowerCase()
-      const shown = (categories ?? []).filter((item) => item.name.toLowerCase().includes(needle))
       return (
         <>
           <StepHeading>{T.steps.category}</StepHeading>
           <p className="text-muted mt-3">{T.categoryHelper}</p>
-          <PrintedField
-            id="category-search"
-            type="search"
-            label={T.searchLabel}
-            className="mt-6"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          <RuledList label={T.steps.category} className="mt-6">
-            {shown.map((item) => (
-              <RuledListItem
-                key={item.id}
-                as="button"
-                aria-pressed={draft.category === item.id}
-                onClick={() => {
-                  update({ category: item.id })
-                  setErrors({})
-                }}
-                numeral={String(item.id).padStart(2, '0')}
-                title={item.name}
-                mark={draft.category === item.id ? 'selected' : undefined}
-              />
-            ))}
-          </RuledList>
-          {categories && shown.length === 0 && <p className="text-muted mt-4">{T.noMatch}</p>}
+          {!categories && <p role="status" className="mt-6">Loading…</p>}
+          {groups.map((group) => (
+            <section key={group.name} className="mt-8">
+              <h3 className="font-heading text-xl">{group.name}</h3>
+              {group.kind === 'jury' && <p className="text-muted mt-1">{T.juryNote}</p>}
+              <RuledList label={group.name} className="mt-3">
+                {group.items.map((item) => (
+                  <RuledListItem
+                    key={item.id}
+                    as="button"
+                    aria-pressed={draft.category === item.id}
+                    onClick={() => {
+                      update({ category: item.id })
+                      setErrors({})
+                    }}
+                    numeral={String(item.id).padStart(2, '0')}
+                    title={item.name}
+                    mark={draft.category === item.id ? 'selected' : undefined}
+                  />
+                ))}
+              </RuledList>
+            </section>
+          ))}
           {errors.category && <p className="text-error mt-4">{errors.category}</p>}
         </>
       )
@@ -282,34 +262,15 @@ export default function NominationFlow({ onDone }) {
         <>
           <StepHeading>{T.steps.nominee}</StepHeading>
           <p className="mt-3">
-            Category {draft.category} of 20: {category?.name}
-            <button
-              type="button"
-              onClick={() => jumpTo(1)}
-              className="ml-3 inline-flex min-h-12 items-center underline underline-offset-4"
-            >
+            Category: {category?.name}
+            <button type="button" onClick={() => jumpTo(1)} className="ml-3 inline-flex min-h-12 items-center underline underline-offset-4">
               {T.buttons.change}
             </button>
           </p>
           <div className="mt-6 grid gap-8">
             <PrintedField id="nominee-name" label={T.labels.nomineeName} autoComplete="off" {...bind('nomineeName')} />
             <PrintedField id="nominee-role" label={T.labels.role} autoComplete="off" {...bind('nomineeRole')} />
-            <PrintedField
-              as="select"
-              id="ogun-link"
-              label={T.labels.link}
-              helper={T.helpers.link}
-              {...bind('ogunLink')}
-            >
-              <option value=""></option>
-              {T.linkOptions.map(([value, text]) => (
-                <option key={value} value={value}>
-                  {text}
-                </option>
-              ))}
-            </PrintedField>
             <PrintedField id="nominee-contact" label={T.labels.contact} autoComplete="off" {...bind('nomineeContact')} />
-            <FileDrop label={T.labels.photo} helper={T.helpers.photo} initialFile={photo} onChange={setPhoto} />
           </div>
         </>
       )
@@ -323,7 +284,7 @@ export default function NominationFlow({ onDone }) {
             as="textarea"
             id="reasons"
             className="mt-6"
-            label={T.labels.achievements}
+            label={T.prompt}
             helper={T.helpers.achievements}
             counter={`${draft.reasons.length} of 1,500 characters`}
             maxLength={1500}
@@ -332,15 +293,15 @@ export default function NominationFlow({ onDone }) {
           <fieldset className="mt-8">
             <legend className="text-sm tracking-[0.16em] uppercase">{T.labels.evidence}</legend>
             <p className="text-muted mt-1">{T.helpers.evidence}</p>
-            <div className="mt-2 grid gap-4">
+            <div className="mt-4 grid gap-6">
               {draft.links.map((value, index) => (
                 <PrintedField
                   key={index}
                   id={`link-${index}`}
-                  label={`Evidence link ${index + 1}`}
-                  labelClassName="sr-only"
+                  label={`Link ${index + 1} (optional)`}
                   inputMode="url"
                   autoComplete="off"
+                  placeholder="https://"
                   value={value}
                   error={errors[`link${index}`]}
                   onChange={(event) => {
@@ -363,23 +324,8 @@ export default function NominationFlow({ onDone }) {
           <p className="text-muted mt-3">{T.helpers.nominator}</p>
           <div className="mt-6 grid gap-8">
             <PrintedField id="your-name" label={T.labels.yourName} autoComplete="name" {...bind('nominatorName')} />
-            <PrintedField
-              id="your-email"
-              type="email"
-              inputMode="email"
-              label={T.labels.email}
-              autoComplete="email"
-              {...bind('email')}
-            />
-            {VERIFY_BY === 'sms' && (
-              <PrintedField
-                id="your-phone"
-                type="tel"
-                label={T.labels.phone}
-                autoComplete="tel"
-                {...bind('phone')}
-              />
-            )}
+            <PrintedField id="your-email" type="email" inputMode="email" label={T.labels.email} autoComplete="email" {...bind('email')} />
+            <PrintedField id="your-phone" type="tel" label={T.labels.phone} autoComplete="tel" {...bind('phone')} />
           </div>
           <div className="mt-8">
             <label className="flex items-start gap-3">
@@ -403,12 +349,39 @@ export default function NominationFlow({ onDone }) {
                 {T.consent.after}
               </span>
             </label>
-            {errors.consent && (
-              <p id="consent-error" className="text-error mt-2">
-                {errors.consent}
-              </p>
-            )}
+            {errors.consent && <p id="consent-error" className="text-error mt-2">{errors.consent}</p>}
           </div>
+        </>
+      )
+    }
+
+    if (step === 5) {
+      const links = draft.links.map((link) => link.trim()).filter(Boolean)
+      const rows = [
+        ['Category', category?.name, 1],
+        ['Nominee', [draft.nomineeName, draft.nomineeRole, draft.nomineeContact].filter((part) => part.trim()).join(' · '), 2],
+        ['Why they deserve it', draft.reasons, 3],
+        ['Links', links.length ? links.join('\n') : 'None', 3],
+        ['You', [draft.nominatorName, draft.email, draft.phone].join(' · '), 4],
+      ]
+      return (
+        <>
+          <StepHeading>{T.steps.review}</StepHeading>
+          <p className="mt-3 font-bold">{T.reviewNote}</p>
+          <dl className="mt-4">
+            {rows.map(([label, value, target]) => (
+              <div key={label} className="rule-b flex items-start justify-between gap-4 py-4">
+                <div className="min-w-0">
+                  <dt className="text-muted text-sm tracking-[0.16em] uppercase">{label}</dt>
+                  <dd className="mt-1 break-words whitespace-pre-line">{value}</dd>
+                </div>
+                <button type="button" onClick={() => jumpTo(target)} className="inline-flex min-h-12 shrink-0 items-center underline underline-offset-4">
+                  {T.buttons.change}
+                  <span className="sr-only"> {label}</span>
+                </button>
+              </div>
+            ))}
+          </dl>
         </>
       )
     }
@@ -419,7 +392,7 @@ export default function NominationFlow({ onDone }) {
         <CodeInput
           id="code"
           className="mt-6"
-          label={`Enter the six-digit code we sent to ${contactShown}. It expires in 10 minutes.`}
+          label={`Enter the six-digit code we sent to ${draft.email.trim()}. It expires in 10 minutes.`}
           value={code}
           onChange={(value) => {
             setCode(value)
@@ -448,31 +421,24 @@ export default function NominationFlow({ onDone }) {
 
   return (
     <PageSection tone="ivory" divider={false}>
-      <StepArches current={step} label={`Step ${step} of 5`} />
+      <StepArches total={TOTAL} current={step} label={`Step ${step} of ${TOTAL}`} />
+      <p className="mt-3 text-sm tracking-[0.16em] uppercase">Step {step} of {TOTAL}</p>
       <div data-tone="paper" className="rule-all mt-6 max-w-2xl p-5 md:p-8">
         <StepTransition stepKey={step} direction={direction}>
           {renderStep()}
         </StepTransition>
 
-        {formError && (
-          <p role="alert" className="text-error mt-6">
-            {formError}
-          </p>
-        )}
+        {formError && <p role="alert" className="text-error mt-6">{formError}</p>}
         {duplicate && (
-          <button
-            type="button"
-            onClick={() => jumpTo(1)}
-            className="mt-2 inline-flex min-h-12 items-center underline underline-offset-4"
-          >
+          <button type="button" onClick={() => jumpTo(1)} className="mt-2 inline-flex min-h-12 items-center underline underline-offset-4">
             {T.buttons.change}
           </button>
         )}
 
         <div className="mt-8 flex flex-wrap items-center gap-6">
-          {step < 5 ? (
+          {step < TOTAL ? (
             <PrimaryButton onClick={next} disabled={busy}>
-              {T.buttons.continue}
+              {step === 5 ? T.buttons.review : T.buttons.continue}
             </PrimaryButton>
           ) : (
             <PrimaryButton onClick={submit} disabled={busy}>
@@ -480,11 +446,7 @@ export default function NominationFlow({ onDone }) {
             </PrimaryButton>
           )}
           {step > 1 && (
-            <button
-              type="button"
-              onClick={() => jumpTo(step - 1)}
-              className="inline-flex min-h-12 items-center underline underline-offset-4"
-            >
+            <button type="button" onClick={() => jumpTo(step - 1)} className="inline-flex min-h-12 items-center underline underline-offset-4">
               {T.buttons.back}
             </button>
           )}

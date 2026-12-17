@@ -1,24 +1,12 @@
-const STEP = {
-  done: 'bg-current',
-  active: 'border-2 border-b-0 border-gold',
-  upcoming: 'border border-b-0 border-current opacity-25',
-}
-
-// Progress through a form. current is 1-based. label is required and is the
-// whole text alternative, for example "Step 2 of 5" (supplied by the caller).
+// Progress through a form, drawn as thin lines. current is 1-based. label is
+// required and is the whole text alternative, for example "Step 2 of 6".
 export default function StepArches({ total = 5, current = 1, label, className = '' }) {
   return (
     <div role="img" aria-label={label} className={`flex gap-2 ${className}`}>
       {Array.from({ length: total }, (_, index) => {
         const step = index + 1
-        const state = step < current ? 'done' : step === current ? 'active' : 'upcoming'
-        return (
-          <span
-            key={step}
-            aria-hidden="true"
-            className={`block h-8 w-6 rounded-t-full transition-colors duration-250 ${STEP[state]}`}
-          />
-        )
+        const look = step < current ? 'bg-current' : step === current ? 'bg-gold' : 'bg-current opacity-20'
+        return <span key={step} aria-hidden="true" className={`block h-0.5 w-10 transition-colors duration-250 ${look}`} />
       })}
     </div>
   )

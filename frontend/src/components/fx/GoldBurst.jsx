@@ -28,7 +28,7 @@ export default function GoldBurst() {
         p.y += p.vy
         p.vx *= 0.985
         p.vy = p.vy * 0.985 + 0.12
-        ctx.fillStyle = `rgba(201, 162, 39, ${Math.max(0, 1 - t)})`
+        ctx.fillStyle = `rgba(210, 185, 127, ${Math.max(0, 1 - t)})`
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.r, 0, 6.2832)
         ctx.fill()

@@ -1,0 +1,63 @@
+/* Visual direction from Charles's notes: black throughout, gold only as thin rules,
+   small labels and outlined buttons, Cinzel headings, Playfair italic accents, Lato body.
+   Loaded last, so it wins over the older cream design. */
+:root {
+  color-scheme: dark;
+  --line: rgb(210 185 127 / 0.16);
+}
+body { background-color: var(--color-ink); color: var(--color-ivory); }
+
+/* Black throughout. The extra "html" makes these win over the older cream rules. */
+html [data-tone='ink'],
+html [data-tone='ivory'],
+html [data-tone='paper'] {
+  color: var(--color-ivory);
+  --band-fg: var(--color-ivory);
+  --band-error: var(--color-error-on-dark);
+}
+html [data-tone='ink'],
+html [data-tone='ivory'] { background-color: var(--color-ink); --band-bg: var(--color-ink); }
+html [data-tone='paper'] { background-color: var(--color-paper); --band-bg: var(--color-paper); }
+section[data-tone] + section[data-tone] { border-top: 1px solid var(--line); }
+button, input, select, textarea { color: inherit; }
+::placeholder { color: color-mix(in srgb, var(--color-ivory) 45%, transparent); opacity: 1; }
+
+/* Type */
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 500; letter-spacing: 0.03em; }
+h1, h2[class*='text-4xl'], h2[class*='text-5xl'] { font-size: clamp(1.9rem, 5.2vw, 3rem); line-height: 1.15; }
+h1 { font-size: clamp(2.25rem, 7vw, 4.5rem); line-height: 1.08; }
+em { font-family: var(--font-accent); font-style: italic; font-weight: 400; letter-spacing: 0; }
+.uppercase.text-sm { color: var(--color-gold); font-family: var(--font-heading); }
+header nav a { font-family: var(--font-heading); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; }
+
+/* Gold buttons become gold outlines */
+a.bg-gold, button.bg-gold {
+  background: transparent;
+  color: var(--color-gold);
+  border: 1px solid var(--color-gold);
+  border-radius: 0;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  filter: none;
+}
+a.bg-gold::after, button.bg-gold::after { content: none !important; }
+@media (hover: hover) {
+  a.bg-gold:hover, button.bg-gold:hover:not(:disabled) { background: rgb(210 185 127 / 0.12); filter: none; }
+  [data-tone] a:not(.bg-gold):hover { color: var(--color-gold); box-shadow: none; text-decoration-color: var(--color-gold); }
+}
+/* The skip link keeps a dark background when it appears */
+a.bg-gold.focus\:absolute:focus { background: var(--color-ink); }
+
+/* No arches: thin lines and space do the work */
+.rounded-t-full, .arch-shape, .lift, img { border-radius: 0 !important; }
+.hero-arches .arch-shape { display: none; }
+main > div > section:first-child::after { content: none !important; }
+
+/* Native form controls on black */
+input[type='checkbox'] { accent-color: var(--color-gold); }
+option { background: var(--color-ink); color: var(--color-ivory); }
+/* Muted text inside muted text keeps the parent's colour instead of fading twice */
+.text-muted .text-muted { color: inherit; }

@@ -1,7 +1,7 @@
 import { ApiError } from '../errors.js'
 import { getDemoState } from './demo.js'
 import { demo } from './demoImages.js'
-import { CATEGORIES } from './fixtures.js'
+import { CATEGORIES, NOMINABLE } from './fixtures.js'
 
 const NEWS = [
   { slug: 'finalists-announced', title: 'The finalists are announced and voting opens', published_at: '2027-03-17T09:00:00+01:00', image: demo('demo-news-1') },
@@ -11,6 +11,7 @@ const NEWS = [
 
 export function extraRoutes(method, path, body) {
   const { news, phases } = getDemoState()
+  if (method === 'GET' && path === '/categories') return { data: NOMINABLE }
   if (method === 'GET' && path === '/news') return { data: news ? NEWS : [] }
   if (method === 'GET' && path.startsWith('/news/')) {
     const item = NEWS.find((n) => `/news/${n.slug}` === path)

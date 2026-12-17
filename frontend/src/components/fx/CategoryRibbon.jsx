@@ -4,7 +4,7 @@ import useResource from '../../hooks/useResource.js'
 export default function CategoryRibbon() {
   const { data } = useResource('categories-ribbon', api.getCategories)
   if (!data || data.length === 0) return null
-  const names = data.map((c) => c.name)
+  const names = data.filter((c) => c.kind !== 'jury').map((c) => c.name)
   const row = (hidden) => (
     <ul className="flex gap-10" aria-hidden={hidden || undefined}>
       {names.map((name) => (
