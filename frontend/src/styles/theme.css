@@ -61,3 +61,8 @@ input[type='checkbox'] { accent-color: var(--color-gold); }
 option { background: var(--color-ink); color: var(--color-ivory); }
 /* Muted text inside muted text keeps the parent's colour instead of fading twice */
 .text-muted .text-muted { color: inherit; }
+
+/* Demo tag: small and unobtrusive on phones */
+@media (max-width: 767px) {
+  button.fixed.bottom-3.left-3.z-50 { min-height: 2.25rem; padding: 0 0.6rem; font-size: 0.7rem; bottom: 0.5rem; left: 0.5rem; opacity: 0.8; }
+}
