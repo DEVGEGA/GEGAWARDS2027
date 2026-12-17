@@ -66,3 +66,64 @@ option { background: var(--color-ink); color: var(--color-ivory); }
 @media (max-width: 767px) {
   button.fixed.bottom-3.left-3.z-50 { min-height: 2.25rem; padding: 0 0.6rem; font-size: 0.7rem; bottom: 0.5rem; left: 0.5rem; opacity: 0.8; }
 }
+
+/* Hierarchy: a heading must read as a heading, and the rows under it as quieter detail,
+   like a name over its message in a chat list. */
+main .space-y-8 > div > h2.text-xl {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+}
+main .space-y-8 > div > h2.text-xl::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin-top: 0.75rem;
+  background: var(--color-gold);
+}
+main .space-y-8 > div > h2.text-xl + p { color: color-mix(in srgb, var(--color-ivory) 75%, transparent); }
+main .space-y-8 > div > ul > li {
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--color-ivory) 70%, transparent);
+}
+main section h3.font-heading.text-xl {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* FAQ hierarchy: bright, bolder question; quieter, smaller answer. */
+main details > summary {
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  padding-block: 1.25rem;
+  padding-right: 2rem;
+  position: relative;
+}
+main details > summary::-webkit-details-marker { display: none; }
+main details > summary::after {
+  content: '+';
+  position: absolute;
+  right: 0.25rem;
+  top: 1.1rem;
+  font-family: var(--font-body);
+  font-size: 1.4rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-gold);
+}
+main details[open] > summary::after { content: '\2013'; }
+main details > p {
+  max-width: 40rem;
+  padding-bottom: 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--color-ivory) 72%, transparent);
+}
