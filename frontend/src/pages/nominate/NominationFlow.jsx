@@ -51,7 +51,7 @@ function focusFirstInvalid() {
 
 export default function NominationFlow({ onDone }) {
   const [draft, update, reset] = useDraft(INITIAL)
-  const { data: categories } = useCategories()
+  const { data: categories, error: categoriesError, reload: reloadCategories } = useCategories()
   const [codeSent, setCodeSent] = useState(false)
   const [verified, setVerified] = useState(false)
   const [code, setCode] = useState('')
@@ -229,7 +229,13 @@ export default function NominationFlow({ onDone }) {
         <>
           <StepHeading>{T.steps.category}</StepHeading>
           <p className="text-muted mt-3">{T.categoryHelper}</p>
-          {!categories && <p role="status" className="mt-6">Loading…</p>}
+          {!categories && !categoriesError && <p role="status" className="mt-6">Loading…</p>}
+          {categoriesError && (
+            <div role="alert" className="mt-6">
+              <p className="text-error">{copy.errors.generic}</p>
+              <button type="button" onClick={reloadCategories} className="mt-2 inline-flex min-h-12 items-center underline underline-offset-4">Try again</button>
+            </div>
+          )}
           {groups.map((group) => (
             <section key={group.name} className="mt-8">
               <h3 className="font-heading text-xl">{group.name}</h3>

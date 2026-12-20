@@ -19,7 +19,6 @@ function withMail(text) {
 }
 
 const legal = terms
-  .filter((t) => t.heading !== 'Where it is stored')
   .map((t) => ({
     h: t.heading,
     p: t.heading === 'Privacy notice: who we are'
