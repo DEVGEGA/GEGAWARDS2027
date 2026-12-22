@@ -11,6 +11,7 @@ import RuledListItem from '../../components/ui/RuledListItem.jsx'
 import useCategories from '../../hooks/useCategories.js'
 import useCooldown from '../../hooks/useCooldown.js'
 import useDraft from '../../hooks/useDraft.js'
+import useTurnstile from '../../components/ui/useTurnstile.jsx'
 import { copy } from '../../lib/copy.js'
 import { T } from '../../lib/copyNominate.js'
 import { ROUTES } from '../../lib/routes.js'
@@ -62,6 +63,7 @@ export default function NominationFlow({ onDone }) {
   const [direction, setDirection] = useState(1)
   const [cooldown, setCooldown] = useCooldown()
   const lock = useRef(false)
+  const turnstile = useTurnstile()
 
   // After a refresh the code is gone, so the flow resumes at the review at the latest.
   const step = codeSent ? draft.step : Math.min(draft.step, 5)
@@ -120,11 +122,16 @@ export default function NominationFlow({ onDone }) {
   function messageFor(error) {
     if (error.status === 0) return copy.errors.offline
     if (error.status === 429) return T.errors.tooMany
+    if (error.message === 'security_check_failed') return 'The security check did not pass. Please try again.'
     return copy.errors.generic
   }
 
   async function sendCode() {
     if (lock.current) return
+    if (!turnstile.token) {
+      setFormError('Please wait for the security check to finish, then try again.')
+      return
+    }
     lock.current = true
     setBusy(true)
     setFormError('')
@@ -132,7 +139,7 @@ export default function NominationFlow({ onDone }) {
       const response = await api.requestVerification({
         channel: 'email',
         contact: draft.email.trim(),
-        turnstile_token: 'mock', // the real security check is added at integration
+        turnstile_token: turnstile.token,
       })
       setCooldown(response.data?.cooldown_seconds ?? 60)
       setCodeSent(true)
@@ -146,6 +153,7 @@ export default function NominationFlow({ onDone }) {
     } catch (error) {
       setFormError(messageFor(error))
     } finally {
+      turnstile.reset() // a token works only once
       lock.current = false
       setBusy(false)
     }
@@ -433,6 +441,8 @@ export default function NominationFlow({ onDone }) {
         <StepTransition stepKey={step} direction={direction}>
           {renderStep()}
         </StepTransition>
+
+        {step >= 5 && turnstile.widget}
 
         {formError && <p role="alert" className="text-error mt-6">{formError}</p>}
         {duplicate && (

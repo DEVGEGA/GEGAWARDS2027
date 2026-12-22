@@ -4,6 +4,7 @@ import { api } from '../api/client.js'
 import PageSection from '../components/ui/PageSection.jsx'
 import PrimaryButton from '../components/ui/PrimaryButton.jsx'
 import PrintedField from '../components/ui/PrintedField.jsx'
+import useTurnstile from '../components/ui/useTurnstile.jsx'
 import usePageMeta from '../hooks/usePageMeta.js'
 import useResource from '../hooks/useResource.js'
 import { copy } from '../lib/copy.js'
@@ -229,6 +230,7 @@ function Contact() {
   const [errors, setErrors] = useState({})
   const [state, setState] = useState('idle')
   const [failure, setFailure] = useState('')
+  const turnstile = useTurnstile()
 
   const field = (key) => ({
     id: key,
@@ -250,16 +252,21 @@ function Contact() {
       document.getElementById(first)?.focus()
       return
     }
+    if (!turnstile.token) {
+      setFailure('Please wait for the security check to finish, then try again.')
+      return
+    }
     setState('sending')
     setFailure('')
     try {
-      await api.sendContact({ ...form, turnstile_token: 'mock' })
+      await api.sendContact({ ...form, turnstile_token: turnstile.token })
       setState('sent')
     } catch (error) {
       setState('idle')
       setFailure(error.status === 0
         ? copy.errors.offline
         : `We could not send your message. Please try again, or write to ${EMAIL}.`)
+      turnstile.reset() // a token works only once
     }
   }
 
@@ -276,6 +283,7 @@ function Contact() {
           </PrintedField>
           <PrintedField label="Your message" as="textarea" maxLength={2000} {...field('message')} />
           <p className="text-muted">We use a security check to keep out automated messages.</p>
+          {turnstile.widget}
           {failure && <p role="alert" className="text-error">{failure}</p>}
           <PrimaryButton type="submit" disabled={state === 'sending'}>Send message</PrimaryButton>
         </form>

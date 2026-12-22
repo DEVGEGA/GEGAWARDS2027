@@ -4,6 +4,7 @@ import CodeInput from '../../components/ui/CodeInput.jsx'
 import PageSection from '../../components/ui/PageSection.jsx'
 import PrimaryButton from '../../components/ui/PrimaryButton.jsx'
 import PrintedField from '../../components/ui/PrintedField.jsx'
+import useTurnstile from '../../components/ui/useTurnstile.jsx'
 import useCooldown from '../../hooks/useCooldown.js'
 import { VERIFY_BY } from '../../lib/config.js'
 import { copy } from '../../lib/copy.js'
@@ -19,6 +20,7 @@ const focusOnMount = (element) => {
 function messageFor(error) {
   if (error.status === 0) return copy.errors.offline
   if (error.status === 429) return N.errors.tooMany
+  if (error.message === 'security_check_failed') return 'The security check did not pass. Please try again.'
   return copy.errors.generic
 }
 
@@ -32,6 +34,7 @@ export default function VerifyScreens({ expired, onVerified }) {
   const [busy, setBusy] = useState(false)
   const [cooldown, setCooldown] = useCooldown()
   const lock = useRef(false)
+  const turnstile = useTurnstile()
 
   const isSms = VERIFY_BY === 'sms'
   const contactValue = isSms ? toE164(contact) : contact.trim()
@@ -43,6 +46,10 @@ export default function VerifyScreens({ expired, onVerified }) {
       setFieldError(isSms ? N.errors.phone : N.errors.email)
       return
     }
+    if (!turnstile.token) {
+      setFormError('Please wait for the security check to finish, then try again.')
+      return
+    }
     lock.current = true
     setBusy(true)
     setFieldError('')
@@ -51,7 +58,7 @@ export default function VerifyScreens({ expired, onVerified }) {
       const response = await api.requestVerification({
         channel: VERIFY_BY,
         contact: contactValue,
-        turnstile_token: 'mock', // the real security check is added at integration
+        turnstile_token: turnstile.token,
       })
       setCooldown(response.data?.cooldown_seconds ?? 60)
       setCode('')
@@ -59,6 +66,7 @@ export default function VerifyScreens({ expired, onVerified }) {
     } catch (error) {
       setFormError(messageFor(error))
     } finally {
+      turnstile.reset() // a token works only once
       lock.current = false
       setBusy(false)
     }
@@ -177,6 +185,8 @@ export default function VerifyScreens({ expired, onVerified }) {
             </div>
           </>
         )}
+
+        {turnstile.widget}
 
         {formError && (
           <p role="alert" className="text-error mt-6">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ProxyClientIp;
 use App\Http\Middleware\RequirePhaseOpen;
 use App\Http\Middleware\TimeMachine;
 use Illuminate\Foundation\Application;
@@ -13,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(ProxyClientIp::class);
         $middleware->web(prepend: [TimeMachine::class]);
         $middleware->alias(['phase' => RequirePhaseOpen::class]);
     })
