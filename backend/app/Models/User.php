@@ -36,7 +36,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active && $this->role instanceof Role;
+        if (! $this->is_active || ! $this->role instanceof Role) {
+            return false;
+        }
+
+        // Jurors and the Chair use /jury only; staff use /admin only.
+        return $panel->getId() === 'jury' ? $this->role->judges() : ! $this->role->judges();
     }
 
     public function isSuperAdmin(): bool

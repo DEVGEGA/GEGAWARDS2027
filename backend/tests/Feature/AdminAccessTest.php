@@ -14,7 +14,7 @@ uses(RefreshDatabase::class);
 it('lets active staff into the admin panel and keeps inactive staff out', function () {
     $panel = Filament::getPanel('admin');
     foreach (Role::cases() as $role) {
-        expect(User::factory()->create(['role' => $role])->canAccessPanel($panel))->toBeTrue();
+        expect(User::factory()->create(['role' => $role])->canAccessPanel($panel))->toBe(! $role->judges());
     }
     expect(User::factory()->create(['role' => Role::Viewer, 'is_active' => false])->canAccessPanel($panel))->toBeFalse();
 });

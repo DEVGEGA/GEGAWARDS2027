@@ -10,6 +10,13 @@ enum Role: string implements HasColor, HasLabel
     case SuperAdmin = 'super_admin';
     case Screener = 'screener';
     case Viewer = 'viewer';
+    case Juror = 'juror';
+    case Chair = 'chair';
+
+    public function judges(): bool
+    {
+        return $this === self::Juror || $this === self::Chair;
+    }
 
     public function getLabel(): string
     {
@@ -17,6 +24,8 @@ enum Role: string implements HasColor, HasLabel
             self::SuperAdmin => 'Super admin',
             self::Screener => 'Screener',
             self::Viewer => 'Viewer',
+            self::Juror => 'Juror',
+            self::Chair => 'Jury Chair',
         };
     }
 
@@ -26,6 +35,8 @@ enum Role: string implements HasColor, HasLabel
             self::SuperAdmin => 'danger',
             self::Screener => 'warning',
             self::Viewer => 'gray',
+            self::Juror => 'info',
+            self::Chair => 'success',
         };
     }
 
