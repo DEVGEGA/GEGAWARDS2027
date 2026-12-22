@@ -17,6 +17,11 @@ class Category extends Model
         return $this->hasMany(Nomination::class);
     }
 
+    public function candidates(): HasMany
+    {
+        return $this->hasMany(Candidate::class);
+    }
+
     // The 24 honours that take nominations (20 voting and 4 jury).
     public function scopeNominable($query)
     {

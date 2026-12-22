@@ -11,4 +11,6 @@ return [
     'otp_ip_per_hour' => (int) env('OTP_IP_PER_HOUR', 200),
     // The version of the Privacy Notice the consent checkbox refers to.
     'consent_version' => '1.0',
+    // Where contact-form messages are sent.
+    'contact_to' => env('CONTACT_TO', 'hello@thegegawards.com'),
 ];

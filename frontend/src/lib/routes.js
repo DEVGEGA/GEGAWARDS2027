@@ -21,6 +21,7 @@ export const MENU = [
   ['The Honours', ROUTES.honours],
   ['How Winners Are Chosen', ROUTES.howWinnersAreChosen],
   ['Nominees', ROUTES.nominees],
+  ['Results', ROUTES.results],
   ['News', ROUTES.news],
   ['FAQ', ROUTES.faq],
   ['Contact', ROUTES.contact],
