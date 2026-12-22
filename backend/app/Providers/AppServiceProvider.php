@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Sms\BulkSmsGateway;
 use App\Services\Sms\LogSmsGateway;
 use App\Services\Sms\SmsGateway;
 use Illuminate\Support\ServiceProvider;
@@ -11,8 +12,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Replaced by the BulkSMSNigeria gateway once the sender name is approved.
-        $this->app->bind(SmsGateway::class, LogSmsGateway::class);
+        // The real gateway only when SMS is switched on; otherwise the local stand-in.
+        $this->app->bind(SmsGateway::class, fn () => config('gega.sms.enabled') ? new BulkSmsGateway : new LogSmsGateway);
     }
 
     public function boot(): void

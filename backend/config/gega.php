@@ -13,4 +13,12 @@ return [
     'consent_version' => '1.0',
     // Where contact-form messages are sent.
     'contact_to' => env('CONTACT_TO', 'hello@thegegawards.com'),
+    // SMS is off until the sender name is approved and these are filled in.
+    'sms' => [
+        'enabled' => (bool) env('SMS_ENABLED', false),
+        'url' => env('SMS_URL'),
+        'token' => env('SMS_TOKEN'),
+        'sender' => env('SMS_SENDER'),
+        'daily_cap' => (int) env('SMS_DAILY_CAP', 500),
+    ],
 ];

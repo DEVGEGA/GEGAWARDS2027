@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    config(['gega.hash_pepper' => str_repeat('p', 40), 'gega.turnstile_secret' => '']);
+    config(['gega.hash_pepper' => str_repeat('p', 40), 'gega.turnstile_secret' => '', 'gega.sms.enabled' => true]);
     Mail::fake();
 });
 

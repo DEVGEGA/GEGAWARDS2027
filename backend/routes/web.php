@@ -32,9 +32,5 @@ Route::prefix('api')->group(function () {
 });
 
 Route::prefix('api')->group(function () {
-    Route::get('/news', [\App\Http\Controllers\ContentController::class, 'news']);
-    Route::get('/news/{slug}', [\App\Http\Controllers\ContentController::class, 'article']);
-    Route::get('/nominees', [\App\Http\Controllers\ContentController::class, 'nominees']);
-    Route::get('/results', [\App\Http\Controllers\ContentController::class, 'results']);
-    Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store']);
+    Route::get('/channels', [\App\Http\Controllers\VerifyController::class, 'channels']);
 });

@@ -8,6 +8,12 @@ use Illuminate\Http\Request;
 
 class VerifyController extends Controller
 {
+    // Tells the website which verification channels exist right now.
+    public function channels()
+    {
+        return response()->json(['data' => ['email' => true, 'sms' => (bool) config('gega.sms.enabled')]]);
+    }
+
     public function request(Request $request, Turnstile $turnstile, OtpService $otp)
     {
         $data = $request->validate([
@@ -15,6 +21,10 @@ class VerifyController extends Controller
             'contact' => ['required', 'string', 'max:254'],
             'turnstile_token' => ['nullable', 'string', 'max:2048'],
         ]);
+
+        if ($data['channel'] === 'sms' && ! config('gega.sms.enabled')) {
+            return response()->json(['message' => 'channel_unavailable', 'errors' => (object) []], 422);
+        }
 
         // The security check comes first, before anything is sent.
         if (! $turnstile->passes($data['turnstile_token'] ?? null, $request->ip())) {
