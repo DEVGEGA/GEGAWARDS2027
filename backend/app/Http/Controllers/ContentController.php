@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\NewsPost;
 use App\Support\ApiError;
 use App\Support\Phases;
+use App\Support\Results;
 
 class ContentController extends Controller
 {
@@ -68,11 +69,14 @@ class ContentController extends Controller
         return response()->json(['data' => $data]);
     }
 
-    // Never "published" until the winners table exists (B8).
     public function results()
     {
-        $status = Phases::state('audit') === 'open' ? 'auditing' : 'locked';
+        $winners = Results::published();
+        if ($winners !== null) {
+            return response()->json(['data' => ['status' => 'published', 'winners' => $winners]]);
+        }
+        $auditing = Phases::all()->has('audit') && Phases::state('audit') !== 'upcoming';
 
-        return response()->json(['data' => ['status' => $status]]);
+        return response()->json(['data' => ['status' => $auditing ? 'auditing' : 'locked']]);
     }
 }
