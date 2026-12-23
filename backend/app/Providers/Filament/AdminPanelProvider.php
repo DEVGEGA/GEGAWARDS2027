@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login()->passwordReset()->profile()
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: ! app()->runningUnitTests())
             ->colors([
                 'primary' => Color::Amber,
