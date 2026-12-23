@@ -208,6 +208,21 @@ function Results() {
               </li>
             ))}
           </ul>
+          {data.tributes?.length > 0 && (
+            <section className="mt-10">
+              <h2 className="font-heading text-2xl">GEGA Tributes</h2>
+              <p className="text-muted">Conferred by GEGA. These are not voted or judged.</p>
+              <ul>
+                {data.tributes.map((row) => (
+                  <li key={`${row.honour}-${row.name}`} className="rule-b py-4">
+                    <span className="text-muted block">{row.honour}</span>
+                    <strong className="block">{row.name}</strong>
+                    <span>{row.citation}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <Link to="/how-winners-are-chosen" className="mt-6 inline-block py-3 underline">
             How the results were checked
           </Link>
@@ -216,7 +231,7 @@ function Results() {
         <p>
           {data.status === 'auditing'
             ? 'Voting is closed. The results are being audited before they are announced.'
-            : 'Results will be published on awards night in April 2027.'}
+            : 'Results will be published on awards night, 24 April 2027.'}
         </p>
       )}
     </Frame>

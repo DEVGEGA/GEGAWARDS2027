@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useEffect, useRef, useState } from 'react'
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import usePhases from '../../hooks/usePhases.js'
 
 const pad = (n) => String(n).padStart(2, '0')
-const NAMES = { nominations: 'Nominations', screening: 'Shortlisting', jury: 'Jury rating', voting: 'Public vote' }
+const NAMES = { nominations: 'Nominations', screening: 'Shortlisting', jury: 'Jury', voting: 'Public vote' }
 
 function parts(ms) {
   const s = Math.floor(ms / 1000)

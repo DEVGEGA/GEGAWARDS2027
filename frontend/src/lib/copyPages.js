@@ -6,11 +6,11 @@ export const faq = [
   },
   {
     "q": "Who can be nominated?",
-    "a": "Individuals and institutions that have moved Ogun State forward, in line with the rules for each category. [GEGA to confirm the eligibility rules and the eligibility period.]"
+    "a": "Individuals and institutions that have moved Ogun State forward. In the 20 voting categories, we consider achievements from 1 January 2025 to 8 February 2027. The four jury honours consider the overall record. GEGA organisers, jurors, audit partners, their staff and the website developer cannot be nominated."
   },
   {
     "q": "Who can nominate?",
-    "a": "Anyone. Each nominator must verify their email address with a one-time code. [GEGA to confirm whether people may nominate themselves.]"
+    "a": "Anyone, and you may nominate yourself. Each nominator must verify their email address with a one-time code."
   },
   {
     "q": "Does it cost anything?",
@@ -62,7 +62,7 @@ export const faq = [
   },
   {
     "q": "When and where is awards night?",
-    "a": "GEGA Mega Night takes place over a weekend in Abeokuta in April 2027. [Exact dates and venue to be announced.] Ticketing is handled separately."
+    "a": "GEGA Mega Night takes place over a weekend in Abeokuta in April 2027. The awards night is on 24 April 2027, and the venue will be announced. Ticketing is handled separately."
   },
   {
     "q": "How do I contact GEGA?",
@@ -73,7 +73,7 @@ export const faq = [
 export const terms = [
   {
     "heading": "Terms of use",
-    "body": "By using this site you agree to these terms. You must give accurate information when you nominate or vote. You must not use bots, multiple accounts or any method to interfere with the nominations, the judging or the vote. GEGA may reject a nomination, or hold, void or exclude votes that break these rules or look suspicious. GEGA's decisions on nominations, shortlists and results are final. Text you submit may be displayed by GEGA in connection with the awards. [Minimum age to nominate or vote: to be confirmed.] [Governing law: Nigeria, to be confirmed.]"
+    "body": "By using this site you agree to these terms. You must give accurate information when you nominate or vote. You must not use bots, multiple accounts or any method to interfere with the nominations, the judging or the vote. GEGA may reject a nomination, or hold, void or exclude votes that break these rules or look suspicious. GEGA's decisions on nominations, shortlists and results are final. Text you submit may be displayed by GEGA in connection with the awards. You must be 18 or older to nominate or vote. These terms are governed by the laws of Nigeria."
   },
   {
     "heading": "Nomination and voting rules",
@@ -81,7 +81,7 @@ export const terms = [
   },
   {
     "heading": "Privacy notice: who we are",
-    "body": "[GEGA legal name, address and registration details to be supplied] is responsible for your personal data. Contact: hello@thegegawards.com."
+    "body": "GEGA, Ogun State, Nigeria, is responsible for your personal data. Contact: hello@thegegawards.com."
   },
   {
     "heading": "What we collect",
@@ -89,7 +89,7 @@ export const terms = [
   },
   {
     "heading": "Why we use it",
-    "body": "To run the awards: to verify nominators and voters, send receipts and verification codes, prevent fraud, support the audit, and answer your messages. [Legal basis to be confirmed by GEGA's adviser.]"
+    "body": "To run the awards: to verify nominators and voters, send receipts and verification codes, prevent fraud, support the audit, and answer your messages. We rely on your consent and on our legitimate interest in running a fair and secure awards."
   },
   {
     "heading": "Who sees it",
@@ -97,11 +97,11 @@ export const terms = [
   },
   {
     "heading": "Where it is stored",
-    "body": "On servers in Frankfurt, Germany. [Safeguards for transfers outside Nigeria to be confirmed.]"
+    "body": "On systems run by our hosting, email and security providers (including Hostinger, Resend and Cloudflare), some of which may be outside Nigeria."
   },
   {
     "heading": "How long we keep it",
-    "body": "One-time codes are deleted after 24 hours. [Retention periods for nomination data, voter codes and logs to be confirmed by GEGA.]"
+    "body": "One-time codes are deleted after 24 hours. Names, email addresses, phone numbers and contact messages are deleted six months after awards night. Vote records that do not name voters are kept for audit."
   },
   {
     "heading": "Your rights",
@@ -109,6 +109,6 @@ export const terms = [
   },
   {
     "heading": "Cookies",
-    "body": "This site uses only the cookies it needs to work and to keep your vote secure. [Confirm that no analytics or advertising cookies are used.]"
+    "body": "This site uses only the cookies it needs to work and to keep your vote secure. We use no advertising cookies. Visitor statistics, if switched on, come from Cloudflare and set no cookies."
   }
 ];

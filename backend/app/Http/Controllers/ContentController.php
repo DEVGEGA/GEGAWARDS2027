@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\NewsPost;
+use App\Models\Tribute;
 use App\Support\ApiError;
 use App\Support\Phases;
 use App\Support\Results;
@@ -73,7 +74,10 @@ class ContentController extends Controller
     {
         $winners = Results::published();
         if ($winners !== null) {
-            return response()->json(['data' => ['status' => 'published', 'winners' => $winners]]);
+            return response()->json(['data' => ['status' => 'published', 'winners' => $winners,
+                'tributes' => Tribute::with('category')->orderBy('id')->get()->map(fn (Tribute $t) => [
+                    'honour' => $t->category->name, 'name' => $t->name, 'citation' => $t->citation,
+                ])]]);
         }
         $auditing = Phases::all()->has('audit') && Phases::state('audit') !== 'upcoming';
 
