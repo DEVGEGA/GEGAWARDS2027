@@ -48,7 +48,12 @@ class OtpService
         RateLimiter::hit($contactKey, 3600);
         RateLimiter::hit($ipKey, 3600);
 
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        // Load testing only: a fixed code for addresses that cannot exist, and only where the
+        // time machine is on (staging). Production keeps it off.
+        $loadTest = config('gega.time_machine_enabled') && config('loadtest.code')
+            && str_ends_with($normalised, '@loadtest.example');
+        $code = $loadTest ? (string) config('loadtest.code')
+            : str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $saved = OtpCode::updateOrCreate(['contact_hash' => $hash], [
             'code_hash' => $this->codeHash($code, $hash),
             'channel' => $channel,
@@ -60,7 +65,9 @@ class OtpService
         ]);
 
         try {
-            $this->deliver($channel, $deliverTo, $code);
+            if (! $loadTest) {
+                $this->deliver($channel, $deliverTo, $code);
+            }
         } catch (ApiError $e) {
             $saved->delete();
             throw $e;
