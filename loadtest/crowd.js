@@ -2,7 +2,7 @@
 import http from 'k6/http'
 import { check, sleep } from 'k6'
 
-const BASE = 'https://staging.thegegawards.com'
+const BASE = __ENV.BASE || 'https://staging.thegegawards.com'
 const MODE = __ENV.MODE || 'nominate'
 const VUS = Number(__ENV.VUS || 10)
 
@@ -34,7 +34,7 @@ export default function () {
   const id = `${__VU}-${__ITER}-${Date.now()}`
   const email = `p${id}@loadtest.example`
 
-  http.get(`${BASE}/api/phases`)
+  http.get(`${BASE}/api/csrf`)
   if (!ok(post('/verify/request', { channel: 'email', contact: email, turnstile_token: 'XXXX.DUMMY.TOKEN.XXXX' }), 200, 'code requested')) return
   sleep(1)
   if (!ok(post('/verify/confirm', { contact: email, code: '246810' }), 200, 'code confirmed')) return
